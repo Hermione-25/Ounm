@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Catégories - Ounmon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ICONS -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#353A40;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:rgba(255,122,26,0.08);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    right:-150px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:rgba(255,122,26,0.05);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-100px;
+    left:-100px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 80px;
+    background:rgba(42,46,51,0.85);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color:#FF7A1A;
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+}
+
+.nav-links a:hover{
+    color:#FF7A1A;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.nav-buttons a{
+    text-decoration:none;
+    color:#f5f5f5;
+}
+
+.btn{
+    border:none;
+    padding:14px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn-login{
+    background:#454B52;
+    color:white;
+}
+
+.btn-register{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+/* ================= HERO ================= */
+
+.hero{
+    padding:160px 80px 70px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:72px;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#FF7A1A;
+}
+
+.hero p{
+    max-width:850px;
+    margin:auto;
+    color:#d6d6d6;
+    font-size:20px;
+    line-height:1.8;
+}
+
+/* ================= SEARCH ================= */
+
+.search-box{
+    width:100%;
+    max-width:850px;
+    margin:50px auto 0;
+    height:75px;
+    background:rgba(42,46,51,0.9);
+    border-radius:24px;
+    display:flex;
+    align-items:center;
+    padding:0 25px;
+    border:1px solid rgba(255,255,255,0.05);
+    box-shadow:0 15px 40px rgba(0,0,0,0.25);
+}
+
+.search-box i{
+    color:#FF7A1A;
+    font-size:22px;
+    margin-right:18px;
+}
+
+.search-box input{
+    flex:1;
+    height:100%;
+    background:transparent;
+    border:none;
+    outline:none;
+    color:white;
+    font-size:18px;
+}
+
+.search-box input::placeholder{
+    color:#bfbfbf;
+}
+
+/* ================= CATEGORIES ================= */
+
+.categories{
+    padding:0 80px 100px;
+}
+
+.section-title{
+    font-size:48px;
+    margin-bottom:50px;
+}
+
+.category-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:35px;
+}
+
+.category-card{
+    background:rgba(42,46,51,0.85);
+    backdrop-filter:blur(14px);
+    border-radius:35px;
+    padding:40px 30px;
+    border:1px solid rgba(255,255,255,0.05);
+    transition:0.4s;
+    position:relative;
+    overflow:hidden;
+    cursor:pointer;
+}
+
+.category-card:hover{
+    transform:translateY(-10px);
+    border-color:rgba(255,122,26,0.25);
+    box-shadow:
+    0 20px 50px rgba(0,0,0,0.3),
+    0 0 40px rgba(255,122,26,0.08);
+}
+
+.category-card::before{
+    content:'';
+    position:absolute;
+    width:160px;
+    height:160px;
+    background:rgba(255,122,26,0.05);
+    border-radius:50%;
+    top:-70px;
+    right:-70px;
+}
+
+.category-icon{
+    width:90px;
+    height:90px;
+    border-radius:28px;
+    background:rgba(255,122,26,0.12);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom:30px;
+    position:relative;
+    z-index:2;
+}
+
+.category-icon i{
+    font-size:38px;
+    color:#FF7A1A;
+}
+
+.category-card h3{
+    font-size:30px;
+    margin-bottom:15px;
+    position:relative;
+    z-index:2;
+}
+
+.category-card p{
+    color:#d4d4d4;
+    line-height:1.8;
+    margin-bottom:25px;
+    position:relative;
+    z-index:2;
+}
+
+.category-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative;
+    z-index:2;
+}
+
+.category-footer span{
+    color:#FF7A1A;
+    font-weight:700;
+}
+
+.category-footer i{
+    color:white;
+    font-size:18px;
+    transition:0.3s;
+}
+
+.category-card:hover .category-footer i{
+    transform:translateX(6px);
+}
+
+/* ================= POPULAR ================= */
+
+.popular{
+    padding:0 80px 100px;
+}
+
+.popular-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:35px;
+}
+
+.popular-card{
+    position:relative;
+    height:260px;
+    border-radius:35px;
+    overflow:hidden;
+    cursor:pointer;
+}
+
+.popular-card img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:0.5s;
+}
+
+.popular-card:hover img{
+    transform:scale(1.08);
+}
+
+.overlay{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(
+    to top,
+    rgba(0,0,0,0.8),
+    rgba(0,0,0,0.2)
+    );
+    padding:35px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+}
+
+.overlay h3{
+    font-size:34px;
+    margin-bottom:10px;
+}
+
+.overlay p{
+    color:#d7d7d7;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:900px){
+
+    .navbar{
+        padding:0 20px;
+    }
+
+    .nav-links{
+        display:none;
+    }
+
+    .hero{
+        padding:140px 20px 60px;
+    }
+
+    .hero h1{
+        font-size:48px;
+    }
+
+    .categories,
+    .popular{
+        padding-left:20px;
+        padding-right:20px;
+    }
+
+    .section-title{
+        font-size:38px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links">
+        <a href="accueil.html">Accueil</a>
+        <a href="categories.html">Catégories</a>
+        <a href="commerce.html">Commerces</a>
+        <a href="offre.html">Offres</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+
+        <button class="btn btn-login"><a href="connexion.html">Connexion</a></button>
+        <button class="btn btn-register"><a href="inscription.html">Inscription</a></button>
+
+    </div>
+
+</nav>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <h1>
+        Explorez nos <span>catégories</span>
+    </h1>
+
+    <p>
+        Découvrez rapidement les meilleurs commerces,
+        restaurants et produits proches de vous.
+    </p>
+
+    <div class="search-box">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        <input type="text"
+        placeholder="Rechercher une catégorie...">
+
+    </div>
+
+</section>
+
+<!-- ================= CATEGORIES ================= -->
+
+<section class="categories">
+
+    <h2 class="section-title">
+        Toutes les catégories
+    </h2>
+
+    <div class="category-grid">
+
+        <!-- RESTAURANT -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-utensils"></i>
+            </div>
+
+            <h3>Restaurants</h3>
+
+            <p>
+                Trouvez des restaurants,
+                fast-foods et plats proches de vous.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+120 commerces</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+        <!-- ELECTRONIQUE -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-mobile-screen"></i>
+            </div>
+
+            <h3>Électronique</h3>
+
+            <p>
+                Smartphones, ordinateurs,
+                accessoires et gadgets modernes.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+80 boutiques</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+        <!-- MODE -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-shirt"></i>
+            </div>
+
+            <h3>Mode</h3>
+
+            <p>
+                Vêtements, chaussures,
+                sacs et accessoires tendance.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+95 commerces</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+        <!-- BEAUTE -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-spa"></i>
+            </div>
+
+            <h3>Beauté</h3>
+
+            <p>
+                Produits cosmétiques,
+                parfums et soins premium.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+60 commerces</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+        <!-- PHARMACIE -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-prescription-bottle-medical"></i>
+            </div>
+
+            <h3>Pharmacie</h3>
+
+            <p>
+                Médicaments, produits santé
+                et pharmacies à proximité.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+40 pharmacies</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+        <!-- SUPERMARCHE -->
+
+        <div class="category-card">
+
+            <div class="category-icon">
+                <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+
+            <h3>Supermarché</h3>
+
+            <p>
+                Courses, boissons,
+                produits alimentaires et plus.
+            </p>
+
+            <div class="category-footer">
+
+                <span>+110 magasins</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= POPULAR ================= -->
+
+<section class="popular">
+
+    <h2 class="section-title">
+        Catégories populaires
+    </h2>
+
+    <div class="popular-grid">
+
+        <!-- CARD -->
+
+        <div class="popular-card">
+
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="overlay">
+
+                <h3>Restaurants</h3>
+
+                <p>
+                    Les meilleures adresses de Cotonou
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="popular-card">
+
+            <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="overlay">
+
+                <h3>Électronique</h3>
+
+                <p>
+                    Gadgets et appareils premium
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="popular-card">
+
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="overlay">
+
+                <h3>Mode</h3>
+
+                <p>
+                    Découvrez les nouvelles tendances
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

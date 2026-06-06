@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Vendeur - Ounmon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Ajout des icônes pour le menu vendeur -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+ 
+:root {
+    --primary: #FF7A1A;
+    --primary-light: #FF9A4A;
+    --primary-soft: #FFE0CC;
+    --primary-medium: #FFCAAA;
+    --card-bg: rgba(255,255,255,0.9);
+    --card-border: rgba(255,150,80,0.15);
+    --text-dark: #111111;
+    --text-mid: #444444;
+    --text-light: #888888;
+    --bg: #ffffff;
+    --shadow: rgba(255,122,26,0.10);
+}
+ 
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+ 
+body{ background:var(--bg); color:var(--text-dark); overflow-x:hidden; }
+ 
+body::before{
+    content:''; position:fixed; width:500px; height:500px;
+    background:rgba(255,122,26,0.05); border-radius:50%; filter:blur(120px);
+    top:-150px; right:-150px; z-index:-1;
+}
+body::after{
+    content:''; position:fixed; width:400px; height:400px;
+    background:rgba(255,122,26,0.04); border-radius:50%; filter:blur(100px);
+    bottom:-100px; left:-100px; z-index:-1;
+}
+ 
+/* ==============================
+   DRAWER (panneau latéral gauche)
+   Partagé desktop + mobile
+   ============================== */
+ 
+.drawer-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.35);
+    backdrop-filter:blur(2px);
+    z-index:1100;
+}
+.drawer-overlay.open{ display:block; }
+ 
+.drawer{
+    position:fixed;
+    top:0; left:0;
+    width:290px; height:100%;
+    background:#fff;
+    box-shadow:6px 0 40px rgba(0,0,0,0.12);
+    z-index:1200;
+    transform:translateX(-100%);
+    transition:transform 0.32s cubic-bezier(.4,0,.2,1);
+    display:flex; flex-direction:column;
+    padding:0;
+    overflow:hidden;
+}
+.drawer.open{ transform:translateX(0); }
+ 
+.drawer-header{
+    background:var(--primary);
+    padding:30px 24px 24px;
+    display:flex; align-items:center; gap:14px;
+}
+.drawer-avatar{
+    width:52px; height:52px; border-radius:50%;
+    object-fit:cover;
+    border:3px solid rgba(255,255,255,0.5);
+}
+.drawer-user-name{ color:#fff; font-weight:700; font-size:16px; }
+.drawer-user-sub{ color:rgba(255,255,255,0.75); font-size:13px; }
+ 
+.drawer-close{
+    margin-left:auto;
+    background:rgba(255,255,255,0.2);
+    border:none; border-radius:10px;
+    width:36px; height:36px;
+    cursor:pointer; color:#fff; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    transition:0.2s;
+}
+.drawer-close:hover{ background:rgba(255,255,255,0.35); }
+ 
+.drawer-nav{
+    flex:1; padding:16px 12px;
+    display:flex; flex-direction:column; gap:4px;
+    overflow-y:auto;
+}
+ 
+.drawer-item{
+    display:flex; align-items:center; gap:14px;
+    padding:13px 16px;
+    border-radius:14px;
+    text-decoration:none;
+    color:var(--text-mid);
+    font-weight:500; font-size:15px;
+    transition:0.2s;
+    cursor:pointer;
+    border:none; background:none; width:100%; text-align:left;
+}
+.drawer-item:hover{
+    background:var(--primary-soft);
+    color:var(--primary);
+}
+.drawer-item .d-icon{
+    width:38px; height:38px;
+    background:rgba(255,122,26,0.08);
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    flex-shrink:0;
+}
+.drawer-item:hover .d-icon{ background:var(--primary-medium); }
+ 
+/* "Ma Boutique" visible seulement desktop */
+.drawer-item.desktop-only{ display:flex; }
+ 
+.drawer-separator{
+    height:1px; background:rgba(0,0,0,0.07);
+    margin:8px 16px;
+}
+ 
+.drawer-logout{
+    color:#e53935 !important;
+}
+.drawer-logout .d-icon{ background:rgba(229,57,53,0.08) !important; }
+.drawer-logout:hover{ background:#ffeaea !important; color:#e53935 !important; }
+ 
+/* ==============================
+   NAVBAR DESKTOP (en haut)
+   ============================== */
+ 
+.navbar{
+    width:100%; height:90px;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:0 80px;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,160,80,0.2);
+    position:fixed; top:0; left:0; z-index:999;
+}
+ 
+.logo{ font-size:32px; font-weight:800; color:var(--primary); }
+ 
+.nav-links{ display:flex; gap:35px; }
+.nav-links a{
+    text-decoration:none; color:var(--text-mid);
+    font-weight:500; transition:0.3s;
+}
+.nav-links a:hover{ color:var(--primary); }
+ 
+.nav-right{ display:flex; gap:15px; align-items:center; }
+ 
+.btn{
+    border:none; padding:12px 22px; border-radius:16px;
+    cursor:pointer; font-weight:600;
+    font-family:'Poppins',sans-serif; transition:0.3s; font-size:14px;
+}
+.btn-login{ background:var(--primary-soft); color:var(--text-dark); }
+.btn-login:hover{ background:var(--primary-medium); }
+.btn-register{ background:var(--primary); color:white; box-shadow:0 0 20px rgba(255,122,26,0.3); }
+.btn-register:hover{ background:var(--primary-light); transform:translateY(-1px); }
+ 
+/* Hamburger — visible desktop ET mobile */
+.menu-toggle{
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    width:44px; height:44px;
+    background:var(--primary-soft);
+    border:none; border-radius:14px;
+    cursor:pointer; gap:5px; transition:0.3s;
+    flex-shrink:0;
+}
+.menu-toggle:hover{ background:var(--primary-medium); }
+.menu-toggle span{
+    display:block; width:22px; height:2.5px;
+    background:var(--primary); border-radius:3px; transition:0.3s;
+}
+ 
+/* ==============================
+   BOTTOM NAV MOBILE
+   ============================== */
+ 
+.bottom-nav{
+    display:none;
+    position:fixed; bottom:0; left:0; width:100%;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(14px);
+    border-top:1px solid rgba(255,160,80,0.2);
+    height:65px;
+    z-index:999;
+    align-items:stretch;
+}
+ 
+.bn-item{
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-decoration:none; color:var(--text-light);
+    font-size:11px; font-weight:500; gap:4px;
+    cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif;
+    transition:0.2s;
+}
+.bn-item:hover, .bn-item.active{ color:var(--primary); }
+.bn-item .bn-icon{ font-size:22px; line-height:1; }
+ 
+/* le hamburger dans la bottom nav (même style) */
+.bn-menu-toggle{
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:4px; cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif; color:var(--text-light);
+    font-size:11px; font-weight:500; transition:0.2s;
+    padding:0;
+}
+.bn-menu-toggle:hover{ color:var(--primary); }
+.bn-hamburger{
+    display:flex; flex-direction:column;
+    align-items:center; gap:3.5px;
+}
+.bn-hamburger span{
+    display:block; width:20px; height:2px;
+    background:currentColor; border-radius:2px; transition:0.2s;
+}
+ 
+/* ==============================
+   HERO
+   ============================== */
+ 
+.store-hero{ margin:130px 80px 50px; position:relative; }
+ 
+.cover{
+    width:100%; height:380px;
+    border-radius:40px; overflow:hidden; position:relative;
+}
+.cover img{ width:100%; height:100%; object-fit:cover; }
+.cover::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(80,30,0,0.7), rgba(80,30,0,0.15));
+}
+ 
+.store-profile{
+    position:absolute; bottom:-70px; left:50px;
+    display:flex; align-items:flex-end; gap:25px;
+}
+.store-logo{
+    width:150px; height:150px; border-radius:35px;
+    object-fit:cover; border:6px solid var(--primary-soft);
+    box-shadow:0 15px 40px rgba(255,122,26,0.25);
+}
+.store-info h1{
+    font-size:52px; color:white; margin-bottom:12px;
+    text-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.store-meta{
+    display:flex; gap:20px; flex-wrap:wrap;
+    color:rgba(255,255,255,0.85);
+}
+.store-meta span{ color:var(--primary-soft); font-weight:700; }
+ 
+.store-actions{
+    position:absolute; right:50px; bottom:30px;
+    display:flex; gap:20px;
+}
+.action-btn{
+    padding:14px 26px; border:none; border-radius:18px;
+    cursor:pointer; font-weight:600;
+    font-family:'Poppins',sans-serif; font-size:15px; transition:0.3s;
+}
+.follow-btn{ background:var(--primary-soft); color:var(--text-dark); }
+.follow-btn:hover{ background:var(--primary-medium); transform:translateY(-2px); }
+.message-btn{ background:var(--primary); color:white; box-shadow:0 0 20px rgba(255,122,26,0.35); }
+.message-btn:hover{ background:var(--primary-light); transform:translateY(-2px); }
+ 
+/* ==============================
+   MAIN CONTENT
+   ============================== */
+ 
+.main-content{ display:flex; gap:35px; padding:100px 80px 80px; }
+ 
+.sidebar{ width:340px; display:flex; flex-direction:column; gap:30px; }
+ 
+.card{
+    background:var(--card-bg); backdrop-filter:blur(14px);
+    border-radius:30px; padding:30px;
+    border:1px solid var(--card-border);
+    box-shadow:0 4px 20px rgba(0,0,0,0.04);
+}
+.card-title{ font-size:20px; margin-bottom:20px; color:var(--primary); font-weight:700; }
+.about-text{ color:var(--text-mid); line-height:1.9; }
+ 
+.stats{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.stat-box{
+    background:rgba(255,122,26,0.07); border-radius:20px;
+    padding:20px; text-align:center;
+    border:1px solid rgba(255,150,80,0.15);
+}
+.stat-box h2{ color:var(--primary); margin-bottom:6px; font-size:22px; }
+.stat-box p{ color:var(--text-light); font-size:13px; font-weight:500; }
+ 
+.hours-list{ display:flex; flex-direction:column; gap:14px; }
+.hour-item{ display:flex; justify-content:space-between; color:var(--text-mid); font-size:14px; }
+.hour-item span{ font-weight:600; color:var(--primary); }
+ 
+.content{ flex:1; }
+ 
+.section-header{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:35px;
+}
+.section-title{ font-size:34px; font-weight:700; color:var(--text-dark); }
+ 
+.filter-btn{
+    background:var(--primary); border:none; color:white;
+    padding:12px 20px; border-radius:14px; cursor:pointer;
+    font-family:'Poppins',sans-serif; font-weight:600; transition:0.3s;
+}
+.filter-btn:hover{ background:var(--primary-light); transform:translateY(-1px); }
+ 
+.products{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:26px; }
+ 
+.product-card{
+    background:var(--card-bg); border-radius:28px; overflow:hidden;
+    transition:0.4s; border:1px solid var(--card-border); cursor:pointer;
+    box-shadow:0 4px 20px rgba(0,0,0,0.05);
+}
+.product-card:hover{ transform:translateY(-8px); box-shadow:0 16px 40px var(--shadow); }
+ 
+.product-image{ position:relative; }
+.product-image img{ width:100%; height:210px; object-fit:cover; }
+.favorite{
+    position:absolute; top:14px; right:14px;
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(255,255,255,0.85); backdrop-filter:blur(8px);
+    display:flex; justify-content:center; align-items:center;
+    font-size:17px; cursor:pointer; transition:0.3s;
+}
+.favorite:hover{ transform:scale(1.15); }
+ 
+.product-content{ padding:20px; }
+.product-content h3{ margin-bottom:7px; font-size:19px; color:var(--text-dark); }
+.product-content p{ color:var(--text-light); margin-bottom:12px; font-size:13px; }
+.price{ color:var(--primary); font-size:20px; font-weight:700; }
+ 
+.gallery{ margin-top:65px; }
+.gallery-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px; }
+.gallery-grid img{
+    width:100%; height:210px; object-fit:cover; border-radius:22px;
+    transition:0.3s; border:1px solid var(--card-border);
+}
+.gallery-grid img:hover{ transform:scale(1.03); }
+ 
+.reviews{ margin-top:65px; }
+.review-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:26px; }
+.review-card{
+    background:var(--card-bg); border-radius:26px; padding:26px;
+    border:1px solid var(--card-border);
+    box-shadow:0 4px 16px rgba(0,0,0,0.04);
+}
+.review-header{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.review-header img{
+    width:52px; height:52px; border-radius:50%;
+    object-fit:cover; border:3px solid var(--primary-soft);
+}
+.review-name{ font-weight:700; color:var(--text-dark); }
+.review-stars{ color:var(--primary); font-size:14px; }
+.review-text{ color:var(--text-mid); line-height:1.8; font-size:14px; }
+ 
+.map-section{ margin-top:65px; }
+.map{ overflow:hidden; border-radius:30px; border:1px solid var(--card-border); }
+.map img{ width:100%; height:400px; object-fit:cover; }
+ 
+/* ==============================
+   RESPONSIVE
+   ============================== */
+ 
+@media(max-width:1200px){
+    .main-content{ flex-direction:column; }
+    .sidebar{ width:100%; }
+}
+ 
+@media(max-width:900px){
+    .navbar{ display:none; }
+    .bottom-nav{ display:flex; }
+ 
+    .drawer-item.desktop-only{ display:none; }
+ 
+    .store-hero{ margin:20px 16px 40px; }
+    .main-content{ padding:20px 16px 90px; }
+ 
+    .store-profile{
+        flex-direction:column; align-items:flex-start;
+        left:20px; bottom:-80px;
+    }
+    .store-logo{ width:100px; height:100px; }
+    .store-info h1{ font-size:26px; }
+    .store-meta{ font-size:12px; gap:10px; }
+ 
+    .store-actions{
+        position:static; margin-top:26px; flex-wrap:wrap;
+    }
+    .section-title{ font-size:24px; }
+}
+ 
+@media(max-width:480px){
+    .store-info h1{ font-size:22px; }
+    .action-btn{ padding:12px 18px; font-size:14px; }
+}
+ 
+</style>
+</head>
+<body>
+ 
+<!-- ============================
+     DRAWER (panneau latéral VENDEUR)
+     ============================ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+ 
+<aside class="drawer" id="drawer">
+ 
+    <div class="drawer-header">
+        <img class="drawer-avatar"
+             src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=400&auto=format&fit=crop" alt="Logo Commerce">
+        <div>
+            <div class="drawer-user-name">Le Gourmet</div>
+            <div class="drawer-user-sub">Boutique Pro</div>
+        </div>
+        <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+ 
+    <nav class="drawer-nav">
+        <a href="profil.html" class="drawer-item desktop-only">
+            <span class="d-icon"><i class="fa-solid fa-store"></i></span> Ma Boutique
+        </a>
+        <div class="drawer-separator desktop-only"></div>
+        <a href="dash.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-chart-line"></i></span> Tableau de bord
+        </a>
+        <a href="liste-produits.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-tags"></i></span> Mes Produits
+        </a>
+        <a href="commandes.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-receipt"></i></span> Ventes & Commandes
+        </a>
+        <a href="message.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-comments"></i></span> Messages Clients
+        </a>
+        <a href="offre.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-bullhorn"></i></span> Campagnes & Offres
+        </a>
+        <a href="config.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-sliders"></i></span> Configuration
+        </a>
+        <div class="drawer-separator"></div>
+        <a href="index.html" class="drawer-item drawer-logout">
+            <span class="d-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Déconnexion
+        </a>
+    </nav>
+</aside>
+ 
+<!-- ============================
+     NAVBAR DESKTOP (haut)
+     ============================ -->
+<nav class="navbar">
+ 
+    <div class="logo">Ounmon</div>
+ 
+    <div class="nav-links">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+    </div>
+ 
+    <div class="nav-right">
+        <button class="menu-toggle" id="menuToggleDesktop" aria-label="Menu vendeur">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+ 
+</nav>
+
+<!-- ============================
+     BOTTOM NAV MOBILE
+     ============================ -->
+<nav class="bottom-nav">
+ 
+    <a href="acc.html" class="bn-item">
+        <span class="bn-icon">🏠</span>
+        Accueil
+    </a>
+    <a href="dash.html" class="bn-item">
+        <span class="bn-icon">📊</span>
+        Dashboard
+    </a>
+    <a href="produits.html" class="bn-item">
+        <span class="bn-icon">📦</span>
+        Produits
+    </a>
+    <a href="profil.html" class="bn-item active">
+        <span class="bn-icon">🏪</span>
+        Boutique
+    </a>
+    <!-- Hamburger mobile -->
+    <button class="bn-menu-toggle" id="menuToggleMobile" aria-label="Menu">
+        <div class="bn-hamburger">
+            <span></span><span></span><span></span>
+        </div>
+        Menu
+    </button>
+ 
+</nav>
+ 
+<!-- ============================
+     HERO
+     ============================ -->
+<section class="store-hero">
+ 
+    <div class="cover">
+        <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1400&auto=format&fit=crop" alt="Cover">
+    </div>
+ 
+    <div class="store-profile">
+        <img class="store-logo"
+             src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=400&auto=format&fit=crop"
+             alt="Logo Le Gourmet">
+        <div class="store-info">
+            <h1>Le Gourmet</h1>
+            <div class="store-meta">
+                <p><span>⭐ 4.9</span> • 1500 avis</p>
+                <p>📍 Cotonou</p>
+                <p>🚚 Livraison rapide</p>
+                <p>🕒 Ouvert maintenant</p>
+            </div>
+        </div>
+    </div>
+ 
+    <div class="store-actions">
+        <button class="action-btn follow-btn">❤️ Suivre</button>
+        <button class="action-btn message-btn">💬 Contacter</button>
+    </div>
+ 
+</section>
+ 
+<!-- ============================
+     MAIN CONTENT
+     ============================ -->
+<section class="main-content">
+ 
+    <div class="sidebar">
+ 
+        <div class="card">
+            <h2 class="card-title">À propos</h2>
+            <p class="about-text">
+                Restaurant premium spécialisé dans la cuisine italienne
+                et les plats gourmets avec livraison rapide à Cotonou.
+            </p>
+        </div>
+ 
+        <div class="card">
+            <h2 class="card-title">Statistiques</h2>
+            <div class="stats">
+                <div class="stat-box"><h2>4.9</h2><p>Note</p></div>
+                <div class="stat-box"><h2>1500+</h2><p>Clients</p></div>
+                <div class="stat-box"><h2>250</h2><p>Produits</p></div>
+                <div class="stat-box"><h2>5 ans</h2><p>Expérience</p></div>
+            </div>
+        </div>
+ 
+        <div class="card">
+            <h2 class="card-title">Horaires</h2>
+            <div class="hours-list">
+                <div class="hour-item"><p>Lundi</p><span>08h – 22h</span></div>
+                <div class="hour-item"><p>Mardi</p><span>08h – 22h</span></div>
+                <div class="hour-item"><p>Mercredi</p><span>08h – 22h</span></div>
+                <div class="hour-item"><p>Jeudi</p><span>08h – 22h</span></div>
+                <div class="hour-item"><p>Vendredi</p><span>08h – 00h</span></div>
+            </div>
+        </div>
+ 
+    </div>
+ 
+    <div class="content">
+ 
+        <div class="section-header">
+            <h2 class="section-title">Produits populaires</h2>
+            <button class="filter-btn">Filtrer ▼</button>
+        </div>
+ 
+        <div class="products">
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=800&auto=format&fit=crop" alt="Pizza">
+                    <div class="favorite">❤️</div>
+                </div>
+                <div class="product-content">
+                    <h3>Pizza Margherita</h3>
+                    <p>Pizza italienne premium</p>
+                    <div class="price">3 500 FCFA</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800&auto=format&fit=crop" alt="Burger">
+                    <div class="favorite">❤️</div>
+                </div>
+                <div class="product-content">
+                    <h3>Burger Deluxe</h3>
+                    <p>Burger gourmet maison</p>
+                    <div class="price">2 800 FCFA</div>
+                </div>
+            </div>
+            <div class="product-card">
+                <div class="product-image">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop" alt="Salade">
+                    <div class="favorite">❤️</div>
+                </div>
+                <div class="product-content">
+                    <h3>Salade César</h3>
+                    <p>Healthy food fraîche</p>
+                    <div class="price">2 200 FCFA</div>
+                </div>
+            </div>
+        </div>
+ 
+        <div class="gallery">
+            <div class="section-header">
+                <h2 class="section-title">Galerie</h2>
+            </div>
+            <div class="gallery-grid">
+                <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=800&auto=format&fit=crop" alt="">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800&auto=format&fit=crop" alt="">
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=800&auto=format&fit=crop" alt="">
+                <img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=800&auto=format&fit=crop" alt="">
+            </div>
+        </div>
+ 
+        <div class="reviews">
+            <div class="section-header">
+                <h2 class="section-title">Avis clients</h2>
+            </div>
+            <div class="review-grid">
+                <div class="review-card">
+                    <div class="review-header">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah">
+                        <div>
+                            <div class="review-name">Sarah</div>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+                    <p class="review-text">Excellent restaurant avec une livraison rapide et des plats délicieux.</p>
+                </div>
+                <div class="review-card">
+                    <div class="review-header">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="David">
+                        <div>
+                            <div class="review-name">David</div>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+                    <p class="review-text">Très bon service et ambiance incroyable.</p>
+                </div>
+            </div>
+        </div>
+ 
+        <div class="map-section">
+            <div class="section-header">
+                <h2 class="section-title">📍 Localisation</h2>
+            </div>
+            <div class="map">
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop" alt="Carte">
+            </div>
+        </div>
+ 
+    </div>
+</section>
+ 
+<script>
+const drawer        = document.getElementById('drawer');
+const overlay       = document.getElementById('drawerOverlay');
+const btnDesktop    = document.getElementById('menuToggleDesktop');
+const btnMobile     = document.getElementById('menuToggleMobile');
+const closeBtn      = document.getElementById('drawerClose');
+ 
+function openDrawer(){
+    drawer.classList.add('open');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeDrawer(){
+    drawer.classList.remove('open');
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+}
+ 
+btnDesktop.addEventListener('click', openDrawer);
+btnMobile.addEventListener('click', openDrawer);
+closeBtn.addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+</script>
+ 
+</body>
+</html>

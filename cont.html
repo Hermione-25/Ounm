@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact - Ounmon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- ICONS (FontAwesome) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+    --primary: #FF7A1A;
+    --primary-light: #FF9A4A;
+    --primary-soft: #FFE0CC;
+    --primary-medium: #FFCAAA;
+    --card-bg: rgba(255,255,255,0.9);
+    --card-border: rgba(255,150,80,0.15);
+    --text-dark: #111111;
+    --text-mid: #444444;
+    --text-light: #888888;
+    --bg: #ffffff;
+    --shadow: rgba(255,122,26,0.10);
+    --shadow-heavy: rgba(255,122,26,0.20);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background: var(--bg);
+    color: var(--text-dark);
+    overflow-x:hidden;
+}
+
+/* ================= BACKGROUND BLUR EFFECTS ================= */
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background: rgba(255,122,26,0.06);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    right:-150px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:400px;
+    height:400px;
+    background: rgba(255,122,26,0.04);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-100px;
+    left:-100px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR (PC EN HAUT / MOBILE EN BAS) ================= */
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 80px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--card-border);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+    box-shadow: 0 4px 30px var(--shadow);
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color: var(--primary);
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color: var(--text-mid);
+    font-weight: 500;
+    transition:0.3s;
+}
+
+.nav-links a:hover,
+.nav-links a.active{
+    color: var(--primary);
+}
+
+.nav-links .mobile-only-link {
+    display: none;
+}
+
+.nav-container-right {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.cart-icon{
+    position:relative;
+}
+
+.cart-icon a{
+    text-decoration:none;
+    color: var(--text-dark);
+    font-size: 22px;
+    transition: 0.3s;
+}
+
+.cart-icon a:hover {
+    color: var(--primary);
+}
+
+.cart-count{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    background: var(--primary);
+    color:white;
+    font-size:12px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:700;
+}
+
+.menu-toggle {
+    font-size: 24px;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.menu-toggle:hover {
+    color: var(--primary);
+}
+
+/* ================= SIDEBAR HAMBURGER (OUVERTURE À GAUCHE) ================= */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -320px;
+    width: 320px;
+    height: 100vh;
+    background: white;
+    z-index: 1000;
+    box-shadow: 5px 0 30px rgba(0,0,0,0.1);
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-close {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    font-size: 22px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sidebar-close:hover {
+    color: var(--primary);
+}
+
+.sidebar-menu {
+    list-style: none;
+    margin-top: 50px;
+}
+
+.sidebar-menu li {
+    margin-bottom: 5px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 20px;
+    text-decoration: none;
+    color: var(--text-mid);
+    font-weight: 500;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+
+.sidebar-menu a:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.sidebar-menu li.desktop-only {
+    border-bottom: 1px solid var(--primary-soft);
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+
+.sidebar-menu a.logout {
+    color: #df2020;
+    margin-top: 30px;
+}
+
+.sidebar-menu a.logout:hover {
+    background: #ffe6e6;
+    color: #df2020;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    backdrop-filter: blur(4px);
+}
+
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ================= HERO ================= */
+.hero{
+    padding: 180px 80px 60px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:72px;
+    font-weight:800;
+    margin-bottom:20px;
+    color: var(--text-dark);
+}
+
+.hero h1 span{
+    color: var(--primary);
+}
+
+.hero p{
+    max-width:800px;
+    margin:auto;
+    color: var(--text-mid);
+    font-size:20px;
+    line-height:1.8;
+}
+
+/* ================= MAIN CONTACT ================= */
+.contact-container{
+    display:flex;
+    gap:40px;
+    padding:0 80px 100px;
+}
+
+/* ================= LEFT INFO ================= */
+.contact-info{
+    width:40%;
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+}
+
+.info-card{
+    background: var(--card-bg);
+    border-radius:35px;
+    padding:35px;
+    border:1px solid var(--card-border);
+    transition:0.3s;
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+.info-card:hover{
+    transform:translateY(-5px);
+    border-color: var(--primary-light);
+}
+
+.info-icon{
+    width:70px;
+    height:70px;
+    border-radius:20px;
+    background: var(--primary-soft);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    margin-bottom:25px;
+    color: var(--primary);
+}
+
+.info-card h3{
+    font-size:26px;
+    margin-bottom:15px;
+    color: var(--text-dark);
+}
+
+.info-card p{
+    color: var(--text-mid);
+    line-height:1.8;
+}
+
+/* ================= FORM ================= */
+.contact-form{
+    flex:1;
+    background: var(--card-bg);
+    border-radius:40px;
+    padding:45px;
+    border:1px solid var(--card-border);
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+.form-title{
+    font-size:42px;
+    margin-bottom:40px;
+    color: var(--text-dark);
+}
+
+.form-group{
+    margin-bottom:25px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:12px;
+    font-weight:600;
+    color: var(--text-dark);
+}
+
+.form-control{
+    width:100%;
+    height:65px;
+    border: 1px solid var(--card-border);
+    outline:none;
+    border-radius:18px;
+    background: #fdfdfd;
+    padding:0 20px;
+    color: var(--text-dark);
+    font-size:16px;
+    transition: 0.3s;
+}
+
+.form-control:focus {
+    border-color: var(--primary);
+    background: #ffffff;
+    box-shadow: 0 0 15px var(--shadow);
+}
+
+textarea.form-control{
+    height:180px;
+    padding:20px;
+    resize:none;
+}
+
+.form-control::placeholder{
+    color: var(--text-light);
+}
+
+.submit-btn{
+    width:100%;
+    height:68px;
+    border:none;
+    border-radius:20px;
+    background: var(--primary);
+    color:white;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 10px 25px var(--shadow-heavy);
+}
+
+.submit-btn:hover{
+    transform:translateY(-3px);
+    background: var(--primary-light);
+}
+
+/* ================= FAQ ================= */
+.faq-section{
+    padding:0 80px 100px;
+}
+
+.faq-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:30px;
+}
+
+.faq-card{
+    background: var(--card-bg);
+    border-radius:30px;
+    padding:35px;
+    border:1px solid var(--card-border);
+    transition:0.3s;
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+.faq-card:hover{
+    transform:translateY(-5px);
+    border-color: var(--primary-light);
+}
+
+.faq-card h3{
+    margin-bottom:18px;
+    font-size:24px;
+    color: var(--primary);
+}
+
+.faq-card p{
+    color: var(--text-mid);
+    line-height:1.8;
+}
+
+/* ================= MAP ================= */
+.map-section{
+    padding:0 80px 100px;
+}
+
+.map{
+    overflow:hidden;
+    border-radius:40px;
+    border:1px solid var(--card-border);
+    box-shadow: 0 10px 30px var(--shadow);
+}
+
+.map img{
+    width:100%;
+    height:500px;
+    object-fit:cover;
+}
+
+/* ================= FOOTER ================= */
+.footer{
+    background: #f9f9f9;
+    padding:60px 80px;
+    border-top:1px solid var(--card-border);
+}
+
+.footer-content{
+    display:flex;
+    justify-content:space-between;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.footer-logo{
+    font-size:36px;
+    font-weight:800;
+    color: var(--primary);
+    margin-bottom:20px;
+}
+
+.footer-text{
+    color: var(--text-mid);
+    max-width:400px;
+    line-height:1.8;
+}
+
+.footer-links h3{
+    margin-bottom:20px;
+    color: var(--text-dark);
+}
+
+.footer-links a{
+    display:block;
+    text-decoration:none;
+    color: var(--text-mid);
+    margin-bottom:12px;
+    transition:0.3s;
+}
+
+.footer-links a:hover{
+    color: var(--primary);
+}
+
+/* ================= RESPONSIVE (MOBILE NAV EN BAS) ================= */
+@media(max-width:1200px){
+    .contact-container{
+        flex-direction:column;
+    }
+    .contact-info{
+        width:100%;
+    }
+}
+
+@media(max-width:900px){
+    .navbar{
+        padding: 0 25px;
+        top: auto;
+        bottom: 0;
+        height: 75px;
+        border-top: 1px solid var(--card-border);
+        border-bottom: none;
+        box-shadow: 0 -4px 30px var(--shadow);
+    }
+
+    .logo {
+        display: none;
+    }
+
+    .nav-links{
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        gap: 0;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        color: var(--text-light);
+    }
+
+    /* Injection des icônes pour le menu du bas */
+    .nav-links a::before {
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        font-size: 20px;
+    }
+    .nav-links a[href="acc.html"]::before { content: "\f015"; } 
+    .nav-links a[href="cat.html"]::before { content: "\f00a"; } 
+    .nav-links a[href="comm.html"] { display: none; } 
+    .nav-links .mobile-only-link { display: flex; } 
+    .nav-links a[href="profile.html"]::before { content: "\f007"; } 
+    .nav-links a[href="of.html"]::before { content: "\f06b"; } 
+    .nav-links a[href="cont.html"]::before { content: "\f0e0"; }
+
+    .hero{
+        padding: 80px 20px 40px;
+    }
+
+    .hero h1{
+        font-size:42px;
+    }
+
+    .contact-container,
+    .faq-section,
+    .map-section,
+    .footer{
+        padding-left:20px;
+        padding-right:20px;
+        padding-bottom: 60px;
+    }
+
+    .contact-form{
+        padding:30px;
+    }
+
+    .form-title{
+        font-size:34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR INTEGRÉE POUR LE VENDEUR -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
+    <ul class="sidebar-menu">
+        <li class="desktop-only active"><a href="profile.html"><i class="fa-solid fa-store"></i> Ma Boutique</a></li>
+        <li><a href="dash.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+        <li><a href="liste-produits.html"><i class="fa-solid fa-tags"></i> Mes Produits</a></li>
+        <li><a href="commandes.html"><i class="fa-solid fa-receipt"></i> Ventes & Commandes</a></li>
+        <li><a href="message.html"><i class="fa-solid fa-comments"></i> Messages Clients</a></li>
+        <li><a href="of.html"><i class="fa-solid fa-bullhorn"></i> Campagnes & Offres</a></li>
+        <li><a href="config.html"><i class="fa-solid fa-sliders"></i> Configuration</a></li>
+        <li><a href="index.html" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links" id="navLinks">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="profile.html" class="mobile-only-link">Profil</a> 
+        <a href="of.html">Offres</a>
+        <a href="cont.html" class="active">Contact</a>
+        
+        <div class="menu-toggle mobile-item open-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </div>
+
+</nav>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <h1>Contactez <span>Ounmon</span></h1>
+    <p>Une question, un problème ou une suggestion ? Notre équipe est disponible pour vous aider rapidement.</p>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact-container">
+
+    <!-- LEFT -->
+    <div class="contact-info">
+        <div class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-phone"></i></div>
+            <h3>Téléphone</h3>
+            <p>+229 01 00 00 00 00<br>Disponible 24h/24</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-envelope"></i></div>
+            <h3>Email</h3>
+            <p>support@ounmon.com<br>Réponse rapide garantie</p>
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <h3>Adresse</h3>
+            <p>Cotonou, Bénin<br>Quartier Fidjrossè</p>
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="contact-form">
+        <h2 class="form-title">Envoyer un message</h2>
+
+        <div class="form-group">
+            <label>Nom complet</label>
+            <input type="text" class="form-control" placeholder="Votre nom">
+        </div>
+
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-control" placeholder="Votre email">
+        </div>
+
+        <div class="form-group">
+            <label>Sujet</label>
+            <input type="text" class="form-control" placeholder="Sujet du message">
+        </div>
+
+        <div class="form-group">
+            <label>Message</label>
+            <textarea class="form-control" placeholder="Votre message..."></textarea>
+        </div>
+
+        <button class="submit-btn">Envoyer le message</button>
+    </div>
+
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="faq-section">
+    <h2 class="section-title">Questions fréquentes</h2>
+
+    <div class="faq-grid">
+        <div class="faq-card">
+            <h3>Comment commander ?</h3>
+            <p>Recherchez un produit, ajoutez-le au panier puis confirmez votre commande.</p>
+        </div>
+
+        <div class="faq-card">
+            <h3>Comment fonctionne la livraison ?</h3>
+            <p>Les livraisons sont effectuées par nos partenaires directement à votre position.</p>
+        </div>
+
+        <div class="faq-card">
+            <h3>Comment devenir commerçant ?</h3>
+            <p>Créez un compte commerçant et ajoutez vos produits depuis votre dashboard.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= MAP ================= -->
+<section class="map-section">
+    <h2 class="section-title">📍 Notre localisation</h2>
+    <div class="map">
+        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop" alt="Carte Localisation Fidjrossè">
+    </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-logo">Ounmon</div>
+            <p class="footer-text">Marketplace moderne permettant de trouver rapidement produits, commerces et restaurants proches de vous.</p>
+        </div>
+
+        <div class="footer-links">
+            <h3>Navigation</h3>
+            <a href="acc.html">Accueil</a>
+            <a href="cat.html">Catégories</a>
+            <a href="of.html">Offres</a>
+            <a href="cont.html">Contact</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Support</h3>
+            <a href="#">Centre d'aide</a>
+            <a href="#">Conditions</a>
+            <a href="#">Confidentialité</a>
+        </div>
+    </div>
+</footer>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+        }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+</script>
+
+</body>
+</html>

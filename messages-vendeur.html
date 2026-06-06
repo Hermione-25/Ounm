@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie Vendeur - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --green: #10b981;
+            --green-soft: rgba(16, 185, 129, 0.08);
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.08);
+            --chat-bg: #f8fafc;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.06);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.04);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        
+        .menu-separator { border: none; height: 1px; background: rgba(255, 122, 26, 0.08); margin: 15px 20px; }
+        .sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .sidebar-menu a.logout-link { color: var(--red); }
+        .sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT VENDOR ================= */
+        .vendor-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 50px;
+        }
+
+        /* Menu Gauche Desktop */
+        .vendor-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .vendor-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .vendor-sidebar-menu li.active a, .vendor-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+        .vendor-sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .vendor-sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .vendor-sidebar-menu a.logout-link { color: var(--red); }
+        .vendor-sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        /* Content Area (Right Side) */
+        .vendor-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 0;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: 680px;
+        }
+
+        /* ================= CHAT DISCUSSIONS LIST (LEFT) ================= */
+        .chat-sidebar {
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .chat-search-wrapper {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 122, 26, 0.06);
+        }
+        .chat-search-wrapper h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .threads-list {
+            overflow-y: auto;
+            flex: 1;
+            list-style: none;
+        }
+        .thread-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.02);
+            transition: 0.2s;
+            position: relative;
+        }
+        .thread-item:hover, .thread-item.active {
+            background: #ffffff;
+        }
+        .thread-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary);
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .avatar.online::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--green);
+            border: 2px solid white;
+        }
+
+        .thread-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .thread-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+        .thread-header h3 { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .thread-header .time { font-size: 11px; color: var(--text-light); }
+
+        .thread-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .thread-meta .last-msg {
+            font-size: 12px;
+            color: var(--text-mid);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .unread-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* ================= ACTIVE CHAT WINDOW (RIGHT) ================= */
+        .chat-window {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+        
+        /* Chat Window Header */
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-user-details { display: flex; align-items: center; gap: 14px; }
+        .chat-user-details h3 { font-size: 16px; font-weight: 700; }
+        .chat-user-details p { font-size: 12px; color: var(--green); display: flex; align-items: center; gap: 5px; }
+
+        .order-context-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .order-context-badge:hover { background: var(--primary); color: white; }
+
+        /* Messages Stream Area */
+        .messages-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .msg-row { display: flex; width: 100%; }
+        .msg-row.received { justify-content: flex-start; }
+        .msg-row.sent { justify-content: flex-end; }
+
+        .msg-bubble {
+            max-width: 65%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            position: relative;
+        }
+        .msg-row.received .msg-bubble {
+            background: #ffffff;
+            color: var(--text-dark);
+            border-top-left-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.01);
+        }
+        .msg-row.sent .msg-bubble {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            margin-top: 5px;
+            display: block;
+            text-align: right;
+        }
+        .msg-row.received .msg-time { color: var(--text-light); }
+        .msg-row.sent .msg-time { color: rgba(255,255,255,0.8); }
+
+        /* Chat Input Area Footer */
+        .chat-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--card-border);
+            background: #ffffff;
+        }
+        .quick-replies {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .quick-btn {
+            background: var(--bg);
+            border: 1px solid var(--card-border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-mid);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .quick-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .input-box-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .input-box-wrapper input {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .input-box-wrapper input:focus { border-color: var(--primary); }
+
+        .btn-send {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px var(--shadow-heavy);
+        }
+        .btn-send:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+        /* Mobile Back Button (Chat) */
+        .btn-back-threads { display: none; background: none; border: none; font-size: 18px; color: var(--text-mid); cursor: pointer; margin-right: 10px; }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .vendor-container { grid-template-columns: 1fr; gap: 0; }
+            .vendor-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="prof.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of.html"]::before { content: "\f02b"; } 
+            .nav-links a[href="cont.html"]::before { content: "\f0e0"; }
+
+            .vendor-container { margin: 40px auto 100px; padding: 0 15px; }
+            .vendor-content-right { grid-template-columns: 1fr; height: 600px; border-radius: 30px; }
+            
+            /* Toggle view logic for mobile screens */
+            .chat-sidebar { display: flex; }
+            .chat-window { display: none; }
+            
+            /* state when message thread is active on mobile */
+            .vendor-content-right.view-chat .chat-sidebar { display: none; }
+            .vendor-content-right.view-chat .chat-window { display: flex; }
+            .vendor-content-right.view-chat .btn-back-threads { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+        <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+        <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+        <li class="active"><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+        <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+        
+        <hr class="menu-separator">
+        
+        <li><a href="acc2.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+        <li><a href="index.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="prof.html" class="mobile-only-link">Profil</a> 
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="vendor-container">
+
+    <!-- Navigation latérale gauche Vendeur -->
+    <aside>
+        <ul class="vendor-sidebar-menu">
+            <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+            <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+            <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+            <li class="active"><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+            <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+            
+            <hr class="menu-separator">
+            
+            <li><a href="acc2.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+            <li><a href="logout.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+        </ul>
+    </aside>
+
+    <!-- Zone principale : Interface Messagerie Split Screen -->
+    <section class="vendor-content-right" id="messagingContainer">
+        
+        <!-- Colonne Gauche : Liste des clients -->
+        <div class="chat-sidebar">
+            <div class="chat-search-wrapper">
+                <h2>Discussions</h2>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Rechercher un client...">
+                </div>
+            </div>
+
+            <ul class="threads-list">
+                <!-- Discussion active -->
+                <li class="thread-item active" onclick="selectThread('Aurelle T.', 'online', 'Commande #CMD-4091')">
+                    <div class="avatar online">AT</div>
+                    <div class="thread-info">
+                        <div class="thread-header">
+                            <h3>Aurelle T.</h3>
+                            <span class="time">14:32</span>
+                        </div>
+                        <div class="thread-meta">
+                            <span class="last-msg">Est-ce que le panier est disponible à l'expédition ?</span>
+                            <span class="unread-badge">1</span>
+                        </div>
+                    </div>
+                </li>
+
+                <!-- Discussion 2 -->
+                <li class="thread-item" onclick="selectThread('Koffi Mensah', 'offline', 'Achat Direct')">
+                    <div class="avatar">KM</div>
+                    <div class="thread-info">
+                        <div class="thread-header">
+                            <h3>Koffi Mensah</h3>
+                            <span class="time">Hier</span>
+                        </div>
+                        <div class="thread-meta">
+                            <span class="last-msg">Merci beaucoup, produit bien reçu !</span>
+                        </div>
+                    </div>
+                </li>
+
+                <!-- Discussion 3 -->
+                <li class="thread-item" onclick="selectThread('Marius B.', 'online', 'Commande #CMD-3982')">
+                    <div class="avatar online">MB</div>
+                    <div class="thread-info">
+                        <div class="thread-header">
+                            <h3>Marius B.</h3>
+                            <span class="time">2j</span>
+                        </div>
+                        <div class="thread-meta">
+                            <span class="last-msg">Pouvez-vous appliquer la réduction Tabaski ?</span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Colonne Droite : Fil de discussion actif -->
+        <div class="chat-window">
+            
+            <!-- En-tête de la discussion active -->
+            <div class="chat-header">
+                <div class="chat-user-details">
+                    <button class="btn-back-threads" onclick="backToThreads()"><i class="fa-solid fa-arrow-left"></i></button>
+                    <div class="avatar online" id="activeAvatar">AT</div>
+                    <div>
+                        <h3 id="activeChatName">Aurelle T.</h3>
+                        <p id="activeChatStatus"><i class="fa-solid fa-circle" style="font-size:8px;"></i> En ligne</p>
+                    </div>
+                </div>
+                <a href="commandes-vendeur.html" class="order-context-badge" id="activeChatContext">
+                    <i class="fa-solid fa-bag-shopping"></i> Commande #CMD-4091
+                </a>
+            </div>
+
+            <!-- Messages Stream (Zone de défilement) -->
+            <div class="messages-area" id="messagesStream">
+                <!-- Message reçu -->
+                <div class="msg-row received">
+                    <div class="msg-bubble">
+                        Bonjour ! J'ai effectué une commande hier soir sur votre boutique.
+                        <span class="msg-time">14:30</span>
+                    </div>
+                </div>
+
+                <!-- Message reçu -->
+                <div class="msg-row received">
+                    <div class="msg-bubble">
+                        Est-ce que le panier de fruits tropicaux est disponible pour une expédition immédiate sur Cotonou cet après-midi ?
+                        <span class="msg-time">14:32</span>
+                    </div>
+                </div>
+
+                <!-- Exemple de message envoyé par le vendeur -->
+                <div class="msg-row sent">
+                    <div class="msg-bubble">
+                        Bonjour Aurelle, merci pour votre confiance. Oui, absolument, votre colis est déjà en cours de préparation !
+                        <span class="msg-time">14:35</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pied de page : Zone de saisie + Réponses rapides -->
+            <div class="chat-footer">
+                <div class="quick-replies">
+                    <button type="button" class="quick-btn" onclick="insertQuickReply('Bonjour ! Votre commande est prête à être expédiée.')">📦 Commande prête</button>
+                    <button type="button" class="quick-btn" onclick="insertQuickReply('Merci pour votre achat ! À très bientôt sur Ounmon.')">🙏 Merci pour l\'achat</button>
+                    <button type="button" class="quick-btn" onclick="insertQuickReply('Le livreur est actuellement en route vers votre position.')">🛵 Livreur en route</button>
+                </div>
+
+                <form class="input-box-wrapper" id="chatForm">
+                    <input type="text" id="chatInput" placeholder="Écrivez votre réponse ici..." required autocomplete="off">
+                    <button type="submit" class="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Toggle Sidebar Mobile
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { sidebar.classList.add('open'); sidebarOverlay.classList.add('active'); }
+        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        // Auto Scroll down discussion stream
+        scrollChatToBottom();
+
+        // Envoi de message
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const messagesStream = document.getElementById('messagesStream');
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if(!text) return;
+
+            // Template HTML du message envoyé
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            
+            const msgRow = document.createElement('div');
+            msgRow.className = 'msg-row sent';
+            msgRow.innerHTML = `
+                <div class="msg-bubble">
+                    ${text}
+                    <span class="msg-time">${timeStr}</span>
+                </div>
+            `;
+            
+            messagesStream.appendChild(msgRow);
+            chatInput.value = '';
+            scrollChatToBottom();
+        });
+    });
+
+    function scrollChatToBottom() {
+        const stream = document.getElementById('messagesStream');
+        stream.scrollTop = stream.scrollHeight;
+    }
+
+    function insertQuickReply(text) {
+        document.getElementById('chatInput').value = text;
+        document.getElementById('chatInput').focus();
+    }
+
+    // Gestion du clic discussion (Desktop & Mobile view classes)
+    function selectThread(name, status, context) {
+        document.getElementById('activeChatName').textContent = name;
+        document.getElementById('activeChatContext').innerHTML = `<i class="fa-solid fa-bag-shopping"></i> ${context}`;
+        
+        const avatarInitials = name.split(' ').map(n => n[0]).join('').toUpperCase();
+        document.getElementById('activeAvatar').textContent = avatarInitials.substring(0,2);
+
+        const statusText = document.getElementById('activeChatStatus');
+        if(status === 'online') {
+            statusText.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> En ligne`;
+            statusText.style.color = 'var(--green)';
+        } else {
+            statusText.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> Hors ligne`;
+            statusText.style.color = 'var(--text-light)';
+        }
+
+        // Ajout de la classe responsive mobile pour basculer l'affichage
+        document.getElementById('messagingContainer').classList.add('view-chat');
+        
+        // Simuler la sélection visuelle sur la liste de gauche
+        const items = document.querySelectorAll('.thread-item');
+        items.forEach(i => i.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        scrollChatToBottom();
+    }
+
+    function backToThreads() {
+        document.getElementById('messagingContainer').classList.remove('view-chat');
+    }
+</script>
+
+</body>
+</html>

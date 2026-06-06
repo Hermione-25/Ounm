@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Catalogue Produits - Ounmon</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --green: #10b981;
+            --green-soft: rgba(16, 185, 129, 0.08);
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.08);
+            --orange-alert: #f59e0b;
+            --orange-alert-soft: rgba(245, 158, 11, 0.08);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.06);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.04);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        
+        .menu-separator { border: none; height: 1px; background: rgba(255, 122, 26, 0.08); margin: 15px 20px; }
+        .sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .sidebar-menu a.logout-link { color: var(--red); }
+        .sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT VENDOR ================= */
+        .vendor-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 50px;
+        }
+
+        /* Menu Gauche Desktop (Fidèle à votre capture) */
+        .vendor-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .vendor-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .vendor-sidebar-menu li.active a, .vendor-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+        .vendor-sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .vendor-sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .vendor-sidebar-menu a.logout-link { color: var(--red); }
+        .vendor-sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        /* Content Area (Right Side) */
+        .vendor-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 45px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+        }
+
+        .catalog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .catalog-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+        .catalog-header p { color: var(--text-mid); font-size: 14px; margin-top: 2px; }
+
+        .btn-add-product {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px var(--shadow-heavy);
+            transition: 0.3s;
+        }
+        .btn-add-product:hover { background: var(--primary-light); transform: translateY(-2px); }
+
+        /* ================= FILTERS BAR ================= */
+        .catalog-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+        .filter-select {
+            padding: 12px 20px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            outline: none;
+            background: white;
+            color: var(--text-mid);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* ================= TABLE PRODUCTS ================= */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .products-table th {
+            padding: 16px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255,122,26,0.08);
+        }
+
+        .products-table td {
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        /* Info produit cellule */
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .product-cell img {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid var(--card-border);
+        }
+        .product-info-text h4 { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .product-info-text span { font-size: 12px; color: var(--text-light); }
+
+        /* Badges de stock */
+        .badge-stock {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-stock.in-stock { background: var(--green-soft); color: var(--green); }
+        .badge-stock.low-stock { background: var(--orange-alert-soft); color: var(--orange-alert); }
+        .badge-stock.out-of-stock { background: var(--red-soft); color: var(--red); }
+
+        /* Commutateur de statut (Toggle switch) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #e2e8f0;
+            transition: .3s;
+            border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Boutons d'actions */
+        .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-edit { background: rgba(0,0,0,0.02); color: var(--text-mid); }
+        .btn-edit:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--card-border); }
+        
+        .btn-delete { background: rgba(0,0,0,0.02); color: var(--text-light); }
+        .btn-delete:hover { background: var(--red-soft); color: var(--red); }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .vendor-container { grid-template-columns: 1fr; gap: 0; }
+            .vendor-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc2.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat2.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm2.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="profile.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of2.html"]::before { content: "\f02b"; } 
+            .nav-links a[href="cont2.html"]::before { content: "\f0e0"; }
+
+            .vendor-container { margin: 40px auto 120px; padding: 0 20px; }
+            .vendor-content-right { padding: 25px 20px; border-radius: 30px; }
+            .catalog-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .btn-add-product { width: 100%; justify-content: center; }
+            .catalog-filters { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li class="active"><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+        <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+        <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+        <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+        <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+        
+        <hr class="menu-separator">
+        
+        <li><a href="acc2.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+        <li><a href="logout.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="prof.html" class="mobile-only-link">Profil</a> 
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<main class="vendor-container">
+
+    <aside>
+        <ul class="vendor-sidebar-menu">
+            <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li class="active"><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+            <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+            <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+            <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+            <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+            
+            <hr class="menu-separator">
+            
+            <li><a href="acc.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+            <li><a href="index.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+        </ul>
+    </aside>
+
+    <section class="vendor-content-right">
+        <div class="catalog-header">
+            <div>
+                <h1>Produits / Catalogue</h1>
+                <p>Gérez vos articles, suivez vos stocks et ajustez vos prix de vente.</p>
+            </div>
+            <a href="ajouter-produit.html" class="btn-add-product">
+                <i class="fa-solid fa-plus"></i> Ajouter un produit
+            </a>
+        </div>
+
+        <div class="catalog-filters">
+            <input type="text" class="search-input" placeholder="Rechercher un produit par son nom...">
+            <select class="filter-select">
+                <option value="">Toutes les catégories</option>
+                <option value="plats">Plats Résistants</option>
+                <option value="snacks">Entrées / Snacks</option>
+                <option value="boissons">Boissons</option>
+            </select>
+            <select class="filter-select">
+                <option value="">Tous les statuts</option>
+                <option value="actif">Actifs</option>
+                <option value="indispo">Masqués</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Désignation Produit</th>
+                        <th>Prix</th>
+                        <th>Stock</th>
+                        <th>Visible</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=150&auto=format&fit=crop" alt="Atassi">
+                                <div class="product-info-text">
+                                    <h4>Plat Atassi Complet Extra</h4>
+                                    <span>ID: #PR-8921</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>2 500 F</strong></td>
+                        <td><span class="badge-stock in-stock">24 en stock</span></td>
+                        <td>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="modifier-produit.html" class="btn-icon btn-edit" title="Modifier"><i class="fa-regular fa-pen-to-square"></i></a>
+                            <button class="btn-icon btn-delete" title="Supprimer" onclick="confirmDelete('#PR-8921')"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=150&auto=format&fit=crop" alt="Pizza">
+                                <div class="product-info-text">
+                                    <h4>Pizza Reine (Format Moyen)</h4>
+                                    <span>ID: #PR-4412</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>4 500 F</strong></td>
+                        <td><span class="badge-stock low-stock">3 restants</span></td>
+                        <td>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="modifier-produit.html" class="btn-icon btn-edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                            <button class="btn-icon btn-delete" onclick="confirmDelete('#PR-4412')"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <div class="product-cell">
+                                <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?q=80&w=150&auto=format&fit=crop" alt="Jus">
+                                <div class="product-info-text">
+                                    <h4>Jus de Passion Naturel (1L)</h4>
+                                    <span>ID: #PR-3011</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><strong>1 500 F</strong></td>
+                        <td><span class="badge-stock out-of-stock">Rupture</span></td>
+                        <td>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td class="actions-cell">
+                            <a href="modifier-produit.html" class="btn-icon btn-edit"><i class="fa-regular fa-pen-to-square"></i></a>
+                            <button class="btn-icon btn-delete" onclick="confirmDelete('#PR-3011')"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Toggle Sidebar Mobile
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { sidebar.classList.add('open'); sidebarOverlay.classList.add('active'); }
+        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+
+    function confirmDelete(id) {
+        if(confirm(`Voulez-vous vraiment retirer le produit ${id} de votre catalogue ?`)) {
+            alert('Produit retiré avec succès.');
+        }
+    }
+</script>
+
+</body>
+</html>

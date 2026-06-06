@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact - Ounmon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#353A40;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:rgba(255,122,26,0.08);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    right:-150px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:rgba(255,122,26,0.05);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-100px;
+    left:-100px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 80px;
+    background:rgba(42,46,51,0.8);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color:#FF7A1A;
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+}
+
+.nav-links a:hover{
+    color:#FF7A1A;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.nav-buttons a{
+    text-decoration:none;
+    color:#f5f5f5;
+}
+
+.btn{
+    border:none;
+    padding:14px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-login{
+    background:#454B52;
+    color:white;
+}
+
+.btn-register{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+/* ================= HERO ================= */
+
+.hero{
+    padding:160px 80px 80px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:72px;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#FF7A1A;
+}
+
+.hero p{
+    max-width:800px;
+    margin:auto;
+    color:#d7d7d7;
+    font-size:20px;
+    line-height:1.8;
+}
+
+/* ================= MAIN CONTACT ================= */
+
+.contact-container{
+    display:flex;
+    gap:40px;
+    padding:0 80px 100px;
+}
+
+/* ================= LEFT INFO ================= */
+
+.contact-info{
+    width:40%;
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+}
+
+.info-card{
+    background:rgba(42,46,51,0.85);
+    backdrop-filter:blur(14px);
+    border-radius:35px;
+    padding:35px;
+    border:1px solid rgba(255,255,255,0.05);
+    transition:0.3s;
+}
+
+.info-card:hover{
+    transform:translateY(-5px);
+}
+
+.info-icon{
+    width:70px;
+    height:70px;
+    border-radius:20px;
+    background:rgba(255,122,26,0.12);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    margin-bottom:25px;
+    color:#FF7A1A;
+}
+
+.info-card h3{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.info-card p{
+    color:#d7d7d7;
+    line-height:1.8;
+}
+
+/* ================= FORM ================= */
+
+.contact-form{
+    flex:1;
+    background:rgba(42,46,51,0.85);
+    backdrop-filter:blur(14px);
+    border-radius:40px;
+    padding:45px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.form-title{
+    font-size:42px;
+    margin-bottom:40px;
+}
+
+.form-group{
+    margin-bottom:25px;
+}
+
+.form-group label{
+    display:block;
+    margin-bottom:12px;
+    font-weight:600;
+}
+
+.form-control{
+    width:100%;
+    height:65px;
+    border:none;
+    outline:none;
+    border-radius:18px;
+    background:#454B52;
+    padding:0 20px;
+    color:white;
+    font-size:16px;
+}
+
+textarea.form-control{
+    height:180px;
+    padding:20px;
+    resize:none;
+}
+
+.form-control::placeholder{
+    color:#bcbcbc;
+}
+
+.submit-btn{
+    width:100%;
+    height:68px;
+    border:none;
+    border-radius:20px;
+    background:#FF7A1A;
+    color:white;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 0 25px rgba(255,122,26,0.25);
+}
+
+.submit-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* ================= FAQ ================= */
+
+.faq-section{
+    padding:0 80px 100px;
+}
+
+.section-title{
+    font-size:48px;
+    margin-bottom:50px;
+}
+
+.faq-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:30px;
+}
+
+.faq-card{
+    background:rgba(42,46,51,0.85);
+    border-radius:30px;
+    padding:35px;
+    border:1px solid rgba(255,255,255,0.05);
+    transition:0.3s;
+}
+
+.faq-card:hover{
+    transform:translateY(-5px);
+}
+
+.faq-card h3{
+    margin-bottom:18px;
+    font-size:24px;
+    color:#FF7A1A;
+}
+
+.faq-card p{
+    color:#d7d7d7;
+    line-height:1.8;
+}
+
+/* ================= MAP ================= */
+
+.map-section{
+    padding:0 80px 100px;
+}
+
+.map{
+    overflow:hidden;
+    border-radius:40px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.map img{
+    width:100%;
+    height:500px;
+    object-fit:cover;
+}
+
+/* ================= FOOTER ================= */
+
+.footer{
+    background:#2A2E33;
+    padding:60px 80px;
+    border-top:1px solid rgba(255,255,255,0.05);
+}
+
+.footer-content{
+    display:flex;
+    justify-content:space-between;
+    gap:40px;
+    flex-wrap:wrap;
+}
+
+.footer-logo{
+    font-size:36px;
+    font-weight:800;
+    color:#FF7A1A;
+    margin-bottom:20px;
+}
+
+.footer-text{
+    color:#d7d7d7;
+    max-width:400px;
+    line-height:1.8;
+}
+
+.footer-links h3{
+    margin-bottom:20px;
+}
+
+.footer-links a{
+    display:block;
+    text-decoration:none;
+    color:#d7d7d7;
+    margin-bottom:12px;
+    transition:0.3s;
+}
+
+.footer-links a:hover{
+    color:#FF7A1A;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1200px){
+
+    .contact-container{
+        flex-direction:column;
+    }
+
+    .contact-info{
+        width:100%;
+    }
+
+}
+
+@media(max-width:900px){
+
+    .navbar{
+        padding:0 20px;
+    }
+
+    .nav-links{
+        display:none;
+    }
+
+    .hero{
+        padding:140px 20px 60px;
+    }
+
+    .hero h1{
+        font-size:48px;
+    }
+
+    .contact-container,
+    .faq-section,
+    .map-section,
+    .footer{
+        padding-left:20px;
+        padding-right:20px;
+    }
+
+    .contact-form{
+        padding:30px;
+    }
+
+    .form-title{
+        font-size:34px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links">
+        <a href="accueil.html">Accueil</a>
+        <a href="categories.html">Catégories</a>
+        <a href="commerce.html">Commerces</a>
+        <a href="offre.html">Offres</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn btn-login"><a href="connexion.html">Connexion</a></button>
+        <button class="btn btn-register"><a href="inscription.html">Inscription</a></button>
+    </div>
+
+</nav>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <h1>
+        Contactez <span>Ounmon</span>
+    </h1>
+
+    <p>
+        Une question, un problème ou une suggestion ?
+        Notre équipe est disponible pour vous aider rapidement.
+    </p>
+
+</section>
+
+<!-- ================= CONTACT ================= -->
+
+<section class="contact-container">
+
+    <!-- LEFT -->
+
+    <div class="contact-info">
+
+        <div class="info-card">
+
+            <div class="info-icon">
+                📞
+            </div>
+
+            <h3>Téléphone</h3>
+
+            <p>
+                +229 01 00 00 00 00
+                <br>
+                Disponible 24h/24
+            </p>
+
+        </div>
+
+        <div class="info-card">
+
+            <div class="info-icon">
+                ✉️
+            </div>
+
+            <h3>Email</h3>
+
+            <p>
+                support@ounmon.com
+                <br>
+                Réponse rapide garantie
+            </p>
+
+        </div>
+
+        <div class="info-card">
+
+            <div class="info-icon">
+                📍
+            </div>
+
+            <h3>Adresse</h3>
+
+            <p>
+                Cotonou, Bénin
+                <br>
+                Quartier Fidjrossè
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="contact-form">
+
+        <h2 class="form-title">
+            Envoyer un message
+        </h2>
+
+        <div class="form-group">
+
+            <label>Nom complet</label>
+
+            <input type="text"
+            class="form-control"
+            placeholder="Votre nom">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Email</label>
+
+            <input type="email"
+            class="form-control"
+            placeholder="Votre email">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Sujet</label>
+
+            <input type="text"
+            class="form-control"
+            placeholder="Sujet du message">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Message</label>
+
+            <textarea
+            class="form-control"
+            placeholder="Votre message..."></textarea>
+
+        </div>
+
+        <button class="submit-btn">
+            Envoyer le message
+        </button>
+
+    </div>
+
+</section>
+
+<!-- ================= FAQ ================= -->
+
+<section class="faq-section">
+
+    <h2 class="section-title">
+        Questions fréquentes
+    </h2>
+
+    <div class="faq-grid">
+
+        <div class="faq-card">
+
+            <h3>
+                Comment commander ?
+            </h3>
+
+            <p>
+                Recherchez un produit, ajoutez-le au panier
+                puis confirmez votre commande.
+            </p>
+
+        </div>
+
+        <div class="faq-card">
+
+            <h3>
+                Comment fonctionne la livraison ?
+            </h3>
+
+            <p>
+                Les livraisons sont effectuées par nos partenaires
+                directement à votre position.
+            </p>
+
+        </div>
+
+        <div class="faq-card">
+
+            <h3>
+                Comment devenir commerçant ?
+            </h3>
+
+            <p>
+                Créez un compte commerçant et ajoutez vos produits
+                depuis votre dashboard.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= MAP ================= -->
+
+<section class="map-section">
+
+    <h2 class="section-title">
+        📍 Notre localisation
+    </h2>
+
+    <div class="map">
+
+        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop">
+
+    </div>
+
+</section>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <div>
+
+            <div class="footer-logo">
+                Ounmon
+            </div>
+
+            <p class="footer-text">
+                Marketplace moderne permettant de trouver rapidement
+                produits, commerces et restaurants proches de vous.
+            </p>
+
+        </div>
+
+        <div class="footer-links">
+
+            <h3>Navigation</h3>
+
+            <a href="#">Accueil</a>
+            <a href="#">Recherche</a>
+            <a href="#">Offres</a>
+            <a href="#">Contact</a>
+
+        </div>
+
+        <div class="footer-links">
+
+            <h3>Support</h3>
+
+            <a href="#">Centre d'aide</a>
+            <a href="#">Conditions</a>
+            <a href="#">Confidentialité</a>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>

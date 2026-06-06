@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ounmon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#353A40;
+    overflow-x:hidden;
+    color:white;
+}
+
+/* ================= BACKGROUND EFFECT ================= */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:600px;
+    height:600px;
+    background:rgba(255,122,26,0.08);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-200px;
+    right:-200px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:rgba(255,122,26,0.05);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-150px;
+    left:-150px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 80px;
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+    background:rgba(42,46,51,0.75);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color:#FF7A1A;
+    letter-spacing:1px;
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#f5f5f5;
+    font-weight:500;
+    transition:0.3s;
+    position:relative;
+}
+
+.nav-buttons a{
+    text-decoration:none;
+    color:#f5f5f5;
+}
+
+.nav-links a:hover{
+    color:#FF7A1A;
+}
+
+.nav-links a::after{
+    content:'';
+    position:absolute;
+    width:0%;
+    height:2px;
+    background:#FF7A1A;
+    left:0;
+    bottom:-8px;
+    transition:0.3s;
+}
+
+.nav-links a:hover::after{
+    width:100%;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.btn{
+    border:none;
+    padding:14px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-login{
+    background:#454B52;
+    color:white;
+}
+
+.btn-login:hover{
+    background:#535960;
+}
+
+.btn-register{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+.btn-register:hover{
+    transform:translateY(-2px);
+    background:#ff922f;
+}
+
+/* ================= HERO ================= */
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:150px 80px 80px;
+    gap:70px;
+}
+
+.hero-left{
+    width:50%;
+}
+
+.hero-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 18px;
+    border-radius:50px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    margin-bottom:30px;
+    color:#d9d9d9;
+    backdrop-filter:blur(10px);
+}
+
+.hero-left h1{
+    font-size:78px;
+    line-height:1.05;
+    margin-bottom:30px;
+    font-weight:800;
+}
+
+.hero-left h1 span{
+    color:#FF7A1A;
+    text-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+.hero-left p{
+    font-size:18px;
+    color:#d4d4d4;
+    line-height:1.8;
+    margin-bottom:40px;
+    max-width:650px;
+}
+
+/* ================= SEARCH BOX ================= */
+
+.search-container{
+    width:100%;
+    background:rgba(42,46,51,0.75);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,0.05);
+    border-radius:28px;
+    padding:22px;
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.3),
+    0 0 30px rgba(255,122,26,0.08);
+}
+
+.search-top{
+    display:flex;
+    gap:18px;
+    margin-bottom:18px;
+}
+
+.search-input{
+    flex:1;
+    position:relative;
+}
+
+.search-input input{
+    width:100%;
+    height:65px;
+    border:none;
+    outline:none;
+    border-radius:18px;
+    background:#454B52;
+    color:white;
+    padding:0 22px;
+    font-size:16px;
+}
+
+.search-input input::placeholder{
+    color:#bdbdbd;
+}
+
+.search-btn{
+    width:70px;
+    border:none;
+    border-radius:18px;
+    background:#FF7A1A;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+.search-btn:hover{
+    transform:scale(1.05);
+}
+
+.search-tags{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.tag{
+    padding:12px 18px;
+    border-radius:14px;
+    background:#454B52;
+    color:#f5f5f5;
+    font-size:14px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.tag:hover{
+    background:#FF7A1A;
+}
+
+/* ================= HERO RIGHT ================= */
+
+.hero-right{
+    width:50%;
+    position:relative;
+}
+
+.hero-image{
+    width:100%;
+    height:720px;
+    object-fit:cover;
+    border-radius:40px;
+    box-shadow:
+    0 20px 60px rgba(0,0,0,0.5),
+    0 0 40px rgba(255,122,26,0.1);
+}
+
+.rating-card{
+    position:absolute;
+    top:30px;
+    left:30px;
+    background:rgba(42,46,51,0.8);
+    backdrop-filter:blur(14px);
+    padding:18px 22px;
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.rating-card h3{
+    color:#FF7A1A;
+    margin-bottom:5px;
+}
+
+.floating-card{
+    position:absolute;
+    bottom:30px;
+    left:30px;
+    width:300px;
+    background:rgba(42,46,51,0.85);
+    backdrop-filter:blur(16px);
+    border-radius:24px;
+    padding:20px;
+    border:1px solid rgba(255,255,255,0.05);
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.floating-card h3{
+    margin-bottom:8px;
+}
+
+.floating-card p{
+    color:#d3d3d3;
+    margin-bottom:10px;
+}
+
+.floating-card span{
+    color:#FF7A1A;
+    font-weight:600;
+}
+
+/* ================= SECTION ================= */
+
+.section{
+    padding:80px;
+}
+
+.section-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:45px;
+}
+
+.section-title{
+    font-size:42px;
+    font-weight:700;
+}
+
+.section-link{
+    color:#FF7A1A;
+    text-decoration:none;
+    font-weight:600;
+}
+
+/* ================= CATEGORIES ================= */
+
+.categories{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:25px;
+}
+
+.category-card{
+    background:rgba(42,46,51,0.8);
+    backdrop-filter:blur(15px);
+    border-radius:28px;
+    padding:40px 25px;
+    text-align:center;
+    transition:0.4s;
+    border:1px solid rgba(255,255,255,0.04);
+    cursor:pointer;
+}
+
+.category-card:hover{
+    transform:translateY(-10px);
+    border-color:rgba(255,122,26,0.5);
+    box-shadow:0 10px 30px rgba(255,122,26,0.1);
+}
+
+.category-icon{
+    font-size:45px;
+    margin-bottom:18px;
+}
+
+.category-card h3{
+    font-size:22px;
+}
+
+/* ================= PROMO ================= */
+
+.promo{
+    margin:80px;
+    height:320px;
+    border-radius:40px;
+    overflow:hidden;
+    position:relative;
+}
+
+.promo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.promo-overlay{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+    display:flex;
+    align-items:center;
+    padding:60px;
+}
+
+.promo-content h2{
+    font-size:55px;
+    margin-bottom:20px;
+}
+
+.promo-content span{
+    color:#FF7A1A;
+}
+
+.promo-content p{
+    color:#d8d8d8;
+    margin-bottom:30px;
+    max-width:500px;
+    line-height:1.8;
+}
+
+/* ================= PRODUCTS ================= */
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:30px;
+}
+
+.product-card{
+    background:rgba(42,46,51,0.85);
+    border-radius:30px;
+    overflow:hidden;
+    transition:0.4s;
+    border:1px solid rgba(255,255,255,0.04);
+}
+
+.product-card:hover{
+    transform:translateY(-12px);
+    box-shadow:0 15px 40px rgba(255,122,26,0.08);
+}
+
+.product-card img{
+    width:100%;
+    height:240px;
+    object-fit:cover;
+}
+
+.product-content{
+    padding:24px;
+}
+
+.product-content h3{
+    margin-bottom:10px;
+    font-size:24px;
+}
+
+.product-content p{
+    color:#d2d2d2;
+    margin-bottom:15px;
+}
+
+.price{
+    color:#FF7A1A;
+    font-size:26px;
+    font-weight:700;
+}
+
+/* ================= MAP SECTION ================= */
+
+.map-container{
+    display:flex;
+    gap:30px;
+    flex-wrap:wrap;
+}
+
+.shops{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.shop-card{
+    background:rgba(42,46,51,0.8);
+    padding:24px;
+    border-radius:24px;
+    border:1px solid rgba(255,255,255,0.04);
+    transition:0.3s;
+}
+
+.shop-card:hover{
+    border-color:rgba(255,122,26,0.4);
+}
+
+.shop-card h3{
+    margin-bottom:8px;
+}
+
+.shop-card span{
+    color:#FF7A1A;
+}
+
+.map{
+    flex:2;
+}
+
+.map img{
+    width:100%;
+    height:100%;
+    min-height:450px;
+    object-fit:cover;
+    border-radius:35px;
+}
+
+/* ================= FOOTER ================= */
+
+footer{
+    margin-top:80px;
+    background:#464646;
+    padding:80px;
+    color: #0f0f0f;
+}
+
+.footer-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:40px;
+}
+
+.footer-box h3{
+    margin-bottom:25px;
+    color:#FF7A1A;
+}
+
+.footer-box p{
+    color:#d5d5d5;
+    line-height:1.8;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1200px){
+
+    .hero{
+        flex-direction:column;
+    }
+
+    .hero-left,
+    .hero-right{
+        width:100%;
+    }
+
+    .hero-left h1{
+        font-size:60px;
+    }
+
+}
+
+@media(max-width:900px){
+
+    .navbar{
+        padding:0 20px;
+    }
+
+    .nav-links{
+        display:none;
+    }
+
+    .hero{
+        padding:130px 20px 40px;
+    }
+
+    .section{
+        padding:60px 20px;
+    }
+
+    .promo{
+        margin:20px;
+    }
+
+    .promo-content h2{
+        font-size:38px;
+    }
+
+    .hero-left h1{
+        font-size:48px;
+    }
+
+    .search-top{
+        flex-direction:column;
+    }
+
+    .search-btn{
+        width:100%;
+        height:65px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links">
+        <a href="accueil.html">Accueil</a>
+        <a href="categories.html">Catégories</a>
+        <a href="commerce.html">Commerces</a>
+        <a href="offre.html">Offres</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn btn-login"><a href="connexion.html">Connexion</a></button>
+        <button class="btn btn-register"><a href="inscription.html">Inscription</a></button>
+    </div>
+
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-left">
+
+        <div class="hero-badge">
+            📍 Livraison rapide • Cotonou
+        </div>
+
+        <h1>
+            Trouvez tout <br>
+            autour de vous. <br>
+            <span>Plus vite, plus proche.</span>
+        </h1>
+
+        <p>
+            Découvrez les meilleurs restaurants, commerces et produits proches de vous avec livraison rapide et localisation intelligente.
+        </p>
+
+        <div class="search-container">
+
+            <div class="search-top">
+
+                <div class="search-input">
+                    <input type="text" placeholder="Votre position actuelle">
+                </div>
+
+                <div class="search-input">
+                    <a href="recherche.html"><input type="text" placeholder="Rechercher un produit ou commerce"></a>
+                </div>
+
+
+            </div>
+
+            <div class="search-tags">
+                <div class="tag">📍 Autour de moi</div>
+                <div class="tag">🚚 Livraison</div>
+                <div class="tag">🛍️ À emporter</div>
+                <div class="tag">🕒 Ouvert maintenant</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="hero-right">
+
+        <img class="hero-image"
+        src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1400&auto=format&fit=crop">
+
+        <div class="rating-card">
+            <h3>⭐ 4.7</h3>
+            <p>+120 avis</p>
+        </div>
+
+        <div class="floating-card">
+            <h3>Le Gourmet</h3>
+            <p>Restaurant • Akpakpa</p>
+            <span>15-25 min • Livraison</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CATEGORIES -->
+
+<section class="section">
+
+    <div class="section-header">
+        <h2 class="section-title">Catégories populaires</h2>
+        <a class="section-link" href="categories.html">Voir toutes</a>
+    </div>
+
+    <div class="categories">
+
+        <div class="category-card">
+            <div class="category-icon">🍔</div>
+            <h3>Restaurants</h3>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🥤</div>
+            <h3>Boissons</h3>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">🛒</div>
+            <h3>Épicerie</h3>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">👕</div>
+            <h3>Mode</h3>
+        </div>
+
+        <div class="category-card">
+            <div class="category-icon">📱</div>
+            <h3>Électronique</h3>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PROMO -->
+
+<section class="promo">
+
+    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1400&auto=format&fit=crop">
+
+    <div class="promo-overlay">
+
+        <div class="promo-content">
+
+            <h2>
+                Jusqu'à <span>-30%</span> sur vos plats préférés
+            </h2>
+
+            <p>
+                Découvrez les meilleures promotions près de chez vous et profitez de réductions exclusives.
+            </p>
+
+            <button class="btn btn-register">
+                Découvrir les offres
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- PRODUCTS -->
+
+<section class="section">
+
+    <div class="section-header">
+        <h2 class="section-title">Produits populaires</h2>
+        <a class="section-link" href="#">Voir tous</a>
+    </div>
+
+    <div class="products">
+
+        <div class="product-card">
+
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="product-content">
+
+                <h3>Pizza Margherita</h3>
+
+                <p>Restaurant italien • Cotonou</p>
+
+                <div class="price">3500 FCFA</div>
+
+            </div>
+
+        </div>
+
+        <div class="product-card">
+
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="product-content">
+
+                <h3>Burger Deluxe</h3>
+
+                <p>Fast food • Fidjrossè</p>
+
+                <div class="price">2800 FCFA</div>
+
+            </div>
+
+        </div>
+
+        <div class="product-card">
+
+            <img src="https://images.unsplash.com/photo-1604908176997-4317dccb6f53?q=80&w=1400&auto=format&fit=crop">
+
+            <div class="product-content">
+
+                <h3>Jus naturel</h3>
+
+                <p>Boisson fraîche • Cotonou</p>
+
+                <div class="price">1200 FCFA</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MAP -->
+
+<section class="section">
+
+    <div class="section-header">
+        <h2 class="section-title">Commerces proches</h2>
+        <a class="section-link" href="#">Voir sur la carte</a>
+    </div>
+
+    <div class="map-container">
+
+        <div class="shops">
+
+            <div class="shop-card">
+                <h3>Le Gourmet</h3>
+                <p>Restaurant • <span>1.2 km</span></p>
+            </div>
+
+            <div class="shop-card">
+                <h3>Super Marché Fidèle</h3>
+                <p>Épicerie • <span>2.5 km</span></p>
+            </div>
+
+            <div class="shop-card">
+                <h3>Pharmacie Santé Plus</h3>
+                <p>Pharmacie • <span>3 km</span></p>
+            </div>
+
+        </div>
+
+        <div class="map">
+
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop">
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="footer-grid">
+
+        <div class="footer-box">
+            <h3>Ounmon</h3>
+            <p>
+                Trouvez rapidement commerces, restaurants et produits proches de vous.
+            </p>
+        </div>
+
+        <div class="footer-box">
+            <h3>Navigation</h3>
+            <p>Accueil</p>
+            <p>Commerces</p>
+            <p>Catégories</p>
+            <p>Contact</p>
+        </div>
+
+        <div class="footer-box">
+            <h3>Contact</h3>
+            <p>Cotonou, Bénin</p>
+            <p>contact@ounmon.com</p>
+        </div>
+
+        <div class="footer-box">
+            <h3>Support</h3>
+            <p>FAQ</p>
+            <p>Assistance</p>
+            <p>Livraison</p>
+        </div>
+
+    </div>
+
+</footer>
+</body>
+</html>

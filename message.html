@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --green: #10b981;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.07);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.05);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT METRIC ================= */
+        .profile-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+        }
+
+        .profile-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .profile-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .profile-sidebar-menu li.active a, .profile-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+
+        /* Zone principale (Messages) */
+        .profile-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+            height: 650px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+        }
+
+        /* ================= MESSENGER INTERFACE ================= */
+        
+        /* 1. Colonne Gauche : Liste des discussions */
+        .chat-sidebar {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 122, 26, 0.08);
+            padding-right: 20px;
+            overflow-y: auto;
+        }
+
+        .chat-search {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .chat-search input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 1px solid var(--card-border);
+            background: #ffffff;
+            border-radius: 14px;
+            font-size: 13px;
+            outline: none;
+        }
+        .chat-search i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .threads-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .thread-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .thread-item:hover { background: rgba(255, 255, 255, 0.6); }
+        .thread-item.active { background: #ffffff; box-shadow: 0 8px 20px var(--shadow); border: 1px solid rgba(255, 122, 26, 0.05); }
+
+        .avatar-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+        }
+        .avatar-container img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+        .status-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 11px;
+            height: 11px;
+            background: var(--green);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .thread-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .thread-header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+        .thread-info h4 { font-size: 14px; font-weight: 700; color: var(--text-dark); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+        .thread-info .time { font-size: 11px; color: var(--text-light); }
+        .thread-info .last-msg { font-size: 12px; color: var(--text-mid); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+
+        /* 2. Colonne Droite : Fenêtre de Chat actif */
+        .chat-window {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-window-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 122, 26, 0.08);
+        }
+        .chat-window-header h3 { font-size: 16px; font-weight: 700; }
+        .chat-window-header p { font-size: 12px; color: var(--green); font-weight: 500; }
+
+        .chat-messages-body {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Bulles de Messages */
+        .msg-row { display: flex; width: 100%; }
+        .msg-row.incoming { justify-content: flex-start; }
+        .msg-row.outgoing { justify-content: flex-end; }
+
+        .msg-bubble {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .incoming .msg-bubble {
+            background: #ffffff;
+            color: var(--text-dark);
+            border-top-left-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.01);
+        }
+        .outgoing .msg-bubble {
+            background: var(--primary);
+            color: white;
+            border-top-right-radius: 5px;
+            box-shadow: 0 4px 15px var(--shadow-heavy);
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 4px;
+            display: block;
+            text-align: right;
+        }
+        .outgoing .msg-time { color: rgba(255,255,255,0.8); }
+
+        /* Pied de page : Saisie message */
+        .chat-footer-input {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 122, 26, 0.08);
+        }
+
+        .chat-footer-input input {
+            flex-grow: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--card-border);
+            background: #ffffff;
+            border-radius: 16px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-send-message {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            box-shadow: 0 5px 15px var(--shadow-heavy);
+            transition: 0.2s;
+        }
+        .btn-send-message:hover { background: var(--primary-light); transform: scale(1.02); }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .profile-container { grid-template-columns: 1fr; gap: 0; }
+            .profile-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc2.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat2.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm2.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="profile.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of2.html"]::before { content: "\f02b"; } /* Icône tag mise à jour */
+            .nav-links a[href="cont2.html"]::before { content: "\f0e0"; }
+
+            .profile-container { margin: 40px auto 120px; padding: 0 20px; }
+            .profile-content-right { padding: 20px; border-radius: 30px; height: 580px; grid-template-columns: 1fr; }
+            
+            /* Sur Mobile cache la liste latérale pour afficher directement le chat actif */
+            .chat-sidebar { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> Mon compte</a></li>
+        <li><a href="dash.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li><a href="panier.html"><i class="fa-solid fa-box"></i> Mes commandes</a></li>
+        <li class="active"><a href="message.html"><i class="fa-solid fa-comment-dots"></i> Messages</a></li>
+        <li><a href="favoris.html"><i class="fa-solid fa-heart"></i> Favoris</a></li>
+        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Adresses</a></li>
+        <li><a href="index.html" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc2.html">Accueil</a>
+        <a href="cat2.html" class="active">Catégories</a>
+        <a href="comm2.html">Commerces</a>
+        <a href="profile.html" class="mobile-only-link">Profil</a> 
+        <a href="of2.html">Offres</a>
+        <a href="cont2.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="profile-container">
+
+    <!-- Interface Messagerie -->
+    <section class="profile-content-right">
+        
+        <!-- Colonne de gauche : Listes des correspondants -->
+        <div class="chat-sidebar">
+            <div class="chat-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Rechercher une discussion...">
+            </div>
+            <div class="threads-list">
+                
+                <!-- Discussion 1 (Active) -->
+                <div class="thread-item active">
+                    <div class="avatar-container">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop" alt="Livreur">
+                        <div class="status-dot"></div>
+                    </div>
+                    <div class="thread-info">
+                        <div class="thread-header-row">
+                            <h4>Moussa (Livreur)</h4>
+                            <span class="time">14:32</span>
+                        </div>
+                        <p class="last-msg">Je suis devant la Haie Vive...</p>
+                    </div>
+                </div>
+
+                <!-- Discussion 2 -->
+                <div class="thread-item">
+                    <div class="avatar-container">
+                        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=150&auto=format&fit=crop" alt="Shop">
+                    </div>
+                    <div class="thread-info">
+                        <div class="thread-header-row">
+                            <h4>Chez Maman Bénin</h4>
+                            <span class="time">Hier</span>
+                        </div>
+                        <p class="last-msg">Votre commande est prête.</p>
+                    </div>
+                </div>
+
+                <!-- Discussion 3 -->
+                <div class="thread-item">
+                    <div class="avatar-container">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&auto=format&fit=crop" alt="Support">
+                    </div>
+                    <div class="thread-info">
+                        <div class="thread-header-row">
+                            <h4>Support Ounmon</h4>
+                            <span class="time">29 Mai</span>
+                        </div>
+                        <p class="last-msg">Comment puis-je vous aider ?</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Colonne de droite : Zone d'échange active -->
+        <div class="chat-window">
+            
+            <div class="chat-window-header">
+                <div class="avatar-container">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=150&auto=format&fit=crop" alt="Moussa">
+                    <div class="status-dot"></div>
+                </div>
+                <div>
+                    <h3>Moussa (Livreur)</h3>
+                    <p>En ligne • En déplacement</p>
+                </div>
+            </div>
+
+            <!-- Messages Échangés -->
+            <div class="chat-messages-body">
+                
+                <!-- Message Reçu -->
+                <div class="msg-row incoming">
+                    <div class="msg-bubble">
+                        Bonjour, je viens de récupérer votre commande Chez Maman Bénin.
+                        <span class="msg-time">14:25</span>
+                    </div>
+                </div>
+
+                <!-- Message Envoyé -->
+                <div class="msg-row outgoing">
+                    <div class="msg-bubble">
+                        Super, merci Moussa ! Vous pensez arriver dans combien de temps ?
+                        <span class="msg-time">14:28</span>
+                    </div>
+                </div>
+
+                <!-- Message Reçu -->
+                <div class="msg-row incoming">
+                    <div class="msg-bubble">
+                        D'ici 10 à 15 minutes max. Je suis actuellement au niveau du carrefour de la Haie Vive.
+                        <span class="msg-time">14:30</span>
+                    </div>
+                </div>
+
+                <!-- Message Reçu -->
+                <div class="msg-row incoming">
+                    <div class="msg-bubble">
+                        Je suis garé juste devant la devanture de l'immeuble.
+                        <span class="msg-time">14:32</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Formulaire d'envoi -->
+            <div class="chat-footer-input">
+                <input type="text" placeholder="Écrivez votre message ici...">
+                <button class="btn-send-message">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { 
+            sidebar.classList.add('open'); 
+            sidebarOverlay.classList.add('active'); 
+        }
+        function closeSidebar() { 
+            sidebar.classList.remove('open'); 
+            sidebarOverlay.classList.remove('active'); 
+        }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+</script>
+
+</body>
+</html>

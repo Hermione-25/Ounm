@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails Commande #CMD-9402 - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --green: #10b981;
+            --green-soft: rgba(16, 185, 129, 0.08);
+            --red: #ef4444;
+            --blue-info: #3b82f6;
+            --blue-info-soft: rgba(59, 130, 246, 0.08);
+            --orange-alert: #f59e0b;
+            --orange-alert-soft: rgba(245, 158, 11, 0.08);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.06);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.04);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        
+        .menu-separator { border: none; height: 1px; background: rgba(255, 122, 26, 0.08); margin: 15px 20px; }
+        .sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .sidebar-menu a.logout-link { color: var(--red); }
+        .sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT VENDOR ================= */
+        .vendor-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 50px;
+        }
+
+        /* Menu Gauche Desktop */
+        .vendor-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .vendor-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .vendor-sidebar-menu li.active a, .vendor-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+        .vendor-sidebar-menu a.switch-zone { color: var(--text-mid); }
+        .vendor-sidebar-menu a.switch-zone:hover { color: var(--green); background: var(--green-soft); }
+        .vendor-sidebar-menu a.logout-link { color: var(--red); }
+        .vendor-sidebar-menu a.logout-link:hover { background: rgba(239, 68, 68, 0.05); }
+
+        /* Content Area (Right Side) */
+        .vendor-content-right {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* Header de la commande */
+        .order-detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-back {
+            color: var(--text-mid);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-back:hover { color: var(--primary); }
+        .order-title-block h1 { font-size: 26px; font-weight: 800; color: var(--text-dark); margin-top: 5px; }
+        .order-title-block span { color: var(--text-light); font-size: 14px; }
+
+        /* Badges de Statuts */
+        .badge-status {
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .badge-status.pending { background: var(--orange-alert-soft); color: var(--orange-alert); }
+
+        /* Grille d'informations (Client & Résumé) */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 30px;
+            padding: 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.01);
+        }
+
+        .card-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+            padding-bottom: 10px;
+        }
+
+        /* Items Commandés */
+        .order-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.02);
+        }
+        .item-row:last-child { border-bottom: none; padding-bottom: 0; }
+        
+        .item-detail { display: flex; align-items: center; gap: 15px; }
+        .item-detail img { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; }
+        .item-text h4 { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+        .item-text span { font-size: 12px; color: var(--text-light); }
+
+        .item-total-price { font-weight: 700; color: var(--text-dark); font-size: 15px; }
+
+        /* Carte latérale : Client & Actions */
+        .side-cards-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .client-info-block p { font-size: 14px; color: var(--text-mid); margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+        .client-info-block p i { color: var(--primary); width: 16px; }
+
+        /* Facturation calcul global */
+        .summary-totals {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .total-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-mid); }
+        .total-row.final {
+            border-top: 1px dashed var(--card-border);
+            padding-top: 12px;
+            margin-top: 5px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Actions de traitement */
+        .action-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .status-select-large {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            background: white;
+            cursor: pointer;
+        }
+        .btn-action-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 8px 20px var(--shadow-heavy);
+            transition: 0.3s;
+        }
+        .btn-action-primary:hover { background: var(--primary-light); }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .vendor-container { grid-template-columns: 1fr; gap: 0; }
+            .vendor-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:950px) {
+            .details-grid { grid-template-columns: 1fr; }
+            .vendor-container { margin: 40px auto 120px; padding: 0 20px; }
+            .main-card { padding: 25px 20px; border-radius: 24px; }
+            .order-detail-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+        <li class="active"><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+        <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+        <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+        <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+        
+        <hr class="menu-separator">
+        
+        <li><a href="acc2.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+        <li><a href="index.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="prof.html" class="mobile-only-link">Profil</a> 
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="vendor-container">
+
+    <!-- Navigation latérale gauche Vendeur (Fidèle à votre capture) -->
+    <aside>
+        <ul class="vendor-sidebar-menu">
+            <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+            <li class="active"><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+            <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+            <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+            <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+            
+            <hr class="menu-separator">
+            
+            <li><a href="acc2.html" class="switch-zone"><i class="fa-solid fa-basket-shopping"></i> Page Acheteur</a></li>
+            <li><a href="logout.html" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+        </ul>
+    </aside>
+
+    <!-- Zone principale : Détails de la commande -->
+    <section class="vendor-content-right">
+        
+        <div class="order-detail-header">
+            <div class="order-title-block">
+                <a href="commandes-vendeur.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Retour aux commandes</a>
+                <h1>Commande #CMD-9402</h1>
+                <span>Reçue le 05 Juin 2026 à 14:12</span>
+            </div>
+            <div>
+                <span class="badge-status pending" id="currentBadge">En attente</span>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            
+            <!-- Contenu principal : Liste des articles commandés -->
+            <div class="main-card">
+                <h3 class="card-section-title">Articles commandés</h3>
+                
+                <div class="order-items-list">
+                    <!-- Article 1 -->
+                    <div class="item-row">
+                        <div class="item-detail">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=150&auto=format&fit=crop" alt="Atassi">
+                            <div class="item-text">
+                                <h4>Plat Atassi Complet Extra</h4>
+                                <span>Quantité : 2</span>
+                            </div>
+                        </div>
+                        <div class="item-total-price">5 000 F</div>
+                    </div>
+
+                    <!-- Article 2 -->
+                    <div class="item-row">
+                        <div class="item-detail">
+                            <img src="https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?q=80&w=150&auto=format&fit=crop" alt="Jus">
+                            <div class="item-text">
+                                <h4>Jus de Passion Naturel (1L)</h4>
+                                <span>Quantité : 1</span>
+                            </div>
+                        </div>
+                        <div class="item-total-price">1 500 F</div>
+                    </div>
+                </div>
+
+                <!-- Récapitulatif financier -->
+                <div class="summary-totals" style="margin-top: 40px;">
+                    <h3 class="card-section-title">Résumé de la facturation</h3>
+                    <div class="total-row">
+                        <span>Sous-total articles</span>
+                        <span>6 500 F</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Frais de livraison</span>
+                        <span>0 F (Retrait sur place)</span>
+                    </div>
+                    <div class="total-row final">
+                        <span>Montant Total</span>
+                        <span>6 500 F</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barre latérale : Client & Actions rapides -->
+            <div class="side-cards-wrapper">
+                
+                <!-- Carte Client -->
+                <div class="main-card">
+                    <h3 class="card-section-title">Informations Client</h3>
+                    <div class="client-info-block">
+                        <p style="font-weight: 700; color: var(--text-dark); margin-bottom: 12px;">
+                            <i class="fa-solid fa-user"></i> Afi L.
+                        </p>
+                        <p><i class="fa-solid fa-phone"></i> +229 97 00 00 00</p>
+                        <p><i class="fa-solid fa-location-dot"></i> Fidjrossè, Cotonou</p>
+                        <p><i class="fa-solid fa-wallet"></i> Paiement Mobile (MTN MoMo)</p>
+                    </div>
+                </div>
+
+                <!-- Carte Action traitement -->
+                <div class="main-card">
+                    <h3 class="card-section-title">Action de traitement</h3>
+                    <div class="action-box">
+                        <select class="status-select-large" id="statusSelect" onchange="changeBadgeColor(this.value)">
+                            <option value="pending" selected>En attente</option>
+                            <option value="preparing">En préparation</option>
+                            <option value="delivered">Livré / Prêt</option>
+                        </select>
+                        <button class="btn-action-primary" onclick="saveStatus()">
+                            Mettre à jour le statut
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Toggle Sidebar Mobile
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { sidebar.classList.add('open'); sidebarOverlay.classList.add('active'); }
+        function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('active'); }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+
+    // Aperçu dynamique du badge lors du changement de sélection
+    function changeBadgeColor(val) {
+        const badge = document.getElementById('currentBadge');
+        badge.className = 'badge-status'; // Reset
+        
+        if (val === 'pending') {
+            badge.classList.add('pending');
+            badge.textContent = 'En attente';
+            badge.style.background = 'var(--orange-alert-soft)';
+            badge.style.color = 'var(--orange-alert)';
+        } else if (val === 'preparing') {
+            badge.style.background = 'var(--blue-info-soft)';
+            badge.style.color = 'var(--blue-info)';
+            badge.textContent = 'En préparation';
+        } else if (val === 'delivered') {
+            badge.style.background = 'var(--green-soft)';
+            badge.style.color = 'var(--green)';
+            badge.textContent = 'Livré';
+        }
+    }
+
+    function saveStatus() {
+        alert('Le statut de la commande a été mis à jour avec succès. Le client a été notifié.');
+    }
+</script>
+
+</body>
+</html>

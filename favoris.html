@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Favoris - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --red: #ef4444;
+            --red-soft: rgba(239, 68, 68, 0.1);
+            --star-gold: #ffb800;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.07);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.05);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT METRIC ================= */
+        .profile-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+           
+        }
+
+        .profile-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .profile-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .profile-sidebar-menu li.active a, .profile-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+
+        /* Zone principale (Favoris) */
+        .profile-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 55px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+        }
+
+        .profile-header-text { margin-bottom: 30px; }
+        .profile-header-text h1 { font-size: 36px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; margin-bottom: 8px; }
+        .profile-header-text p { color: var(--text-mid); font-size: 15px; }
+
+        /* ================= TABS NAVIGATION ================= */
+        .fav-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 35px;
+            border-bottom: 1px solid rgba(255, 122, 26, 0.08);
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            cursor: pointer;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px var(--shadow-heavy);
+        }
+
+        /* ================= FAVORITES GRID ================= */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .fav-card {
+            background: #ffffff;
+            border: 1px solid rgba(255, 122, 26, 0.06);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px var(--shadow);
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .fav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 40px rgba(255, 122, 26, 0.12);
+        }
+
+        .fav-media {
+            width: 100%;
+            height: 160px;
+            position: relative;
+            background: #f5f5f5;
+        }
+
+        .fav-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Heart Icon Badge */
+        .heart-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--red);
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .heart-badge:hover {
+            transform: scale(1.1);
+            background: var(--red-soft);
+        }
+
+        /* Rating Badge */
+        .rating-badge {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .rating-badge i { color: var(--star-gold); }
+
+        .fav-content {
+            padding: 22px;
+        }
+
+        .fav-content h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .fav-category {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .fav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.04);
+            padding-top: 15px;
+        }
+
+        .fav-meta-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .fav-meta-info .price-tag { font-size: 16px; font-weight: 800; color: var(--primary); }
+        .fav-meta-info .location-text { font-size: 13px; color: var(--text-mid); }
+
+        .btn-fav-action {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-fav-action:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px var(--shadow-heavy);
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .profile-container { grid-template-columns: 1fr; gap: 0; }
+            .profile-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc2.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat2.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm2.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="profile.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of2.html"]::before { content: "\f06b"; } 
+            .nav-links a[href="cont2.html"]::before { content: "\f0e0"; }
+
+            .profile-container { margin: 40px auto 120px; padding: 0 20px; }
+            .profile-content-right { padding: 40px 20px; border-radius: 30px; }
+            .profile-header-text h1 { font-size: 28px; }
+            
+            .favorites-grid { grid-template-columns: 1fr; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> Mon compte</a></li>
+        <li><a href="dash.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li><a href="panier.html"><i class="fa-solid fa-box"></i> Mes commandes</a></li>
+        <li><a href="message.html"><i class="fa-solid fa-comment-dots"></i> Messages</a></li>
+        <li class="active"><a href="favoris.html"><i class="fa-solid fa-heart"></i> Favoris</a></li>
+        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Adresses</a></li>
+        <li><a href="index.html" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc2.html">Accueil</a>
+        <a href="cat2.html" class="active">Catégories</a>
+        <a href="comm2.html">Commerces</a>
+        <a href="profile.html" class="mobile-only-link">Profil</a> 
+        <a href="of2.html">Offres</a>
+        <a href="cont2.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="profile-container">
+
+   
+
+    <!-- Zone principale -->
+    <section class="profile-content-right">
+        <div class="profile-header-text">
+            <h1>Mes Favoris</h1>
+            <p>Retrouvez rapidement les commerces et les articles que vous préférez.</p>
+        </div>
+
+        <!-- Onglets -->
+        <div class="fav-tabs">
+            <button class="tab-btn active">Commerces</button>
+            <button class="tab-btn">Articles</button>
+        </div>
+
+        <!-- Grille des Favoris -->
+        <div class="favorites-grid">
+            
+            <!-- CARTE 1 -->
+            <div class="fav-card">
+                <div class="fav-media">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=500&auto=format&fit=crop" alt="Chez Maman Benin">
+                    <div class="heart-badge"><i class="fa-solid fa-heart"></i></div>
+                    <div class="rating-badge"><i class="fa-solid fa-star"></i> 4.8</div>
+                </div>
+                <div class="fav-content">
+                    <span class="fav-category">Restaurant</span>
+                    <h3>Chez Maman Bénin</h3>
+                    <div class="fav-footer">
+                        <div class="fav-meta-info">
+                            <span class="location-text"><i class="fa-solid fa-location-dot"></i> Haie Vive, Cotonou</span>
+                        </div>
+                        <button class="btn-fav-action">Visiter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTE 2 -->
+            <div class="fav-card">
+                <div class="fav-media">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=500&auto=format&fit=crop" alt="Glow & Style">
+                    <div class="heart-badge"><i class="fa-solid fa-heart"></i></div>
+                    <div class="rating-badge"><i class="fa-solid fa-star"></i> 4.5</div>
+                </div>
+                <div class="fav-content">
+                    <span class="fav-category">Mode & Shopping</span>
+                    <h3>Glow & Style Boutique</h3>
+                    <div class="fav-footer">
+                        <div class="fav-meta-info">
+                            <span class="location-text"><i class="fa-solid fa-location-dot"></i> Cadjehoun, Cotonou</span>
+                        </div>
+                        <button class="btn-fav-action">Visiter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTE 3 -->
+            <div class="fav-card">
+                <div class="fav-media">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=500&auto=format&fit=crop" alt="Healthy Bowl">
+                    <div class="heart-badge"><i class="fa-solid fa-heart"></i></div>
+                    <div class="rating-badge"><i class="fa-solid fa-star"></i> 4.9</div>
+                </div>
+                <div class="fav-content">
+                    <span class="fav-category">Alimentation saine</span>
+                    <h3>The Green Corner</h3>
+                    <div class="fav-footer">
+                        <div class="fav-meta-info">
+                            <span class="location-text"><i class="fa-solid fa-location-dot"></i> Ganhi, Cotonou</span>
+                        </div>
+                        <button class="btn-fav-action">Visiter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTE 4 -->
+            <div class="fav-card">
+                <div class="fav-media">
+                    <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=500&auto=format&fit=crop" alt="Supermarché">
+                    <div class="heart-badge"><i class="fa-solid fa-heart"></i></div>
+                    <div class="rating-badge"><i class="fa-solid fa-star"></i> 4.2</div>
+                </div>
+                <div class="fav-content">
+                    <span class="fav-category">Épicerie</span>
+                    <h3>Superamco Haie Vive</h3>
+                    <div class="fav-footer">
+                        <div class="fav-meta-info">
+                            <span class="location-text"><i class="fa-solid fa-location-dot"></i> Haie Vive, Cotonou</span>
+                        </div>
+                        <button class="btn-fav-action">Visiter</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Menu Sidebar Mobile
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { 
+            sidebar.classList.add('open'); 
+            sidebarOverlay.classList.add('active'); 
+        }
+        function closeSidebar() { 
+            sidebar.classList.remove('open'); 
+            sidebarOverlay.classList.remove('active'); 
+        }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        // Système d'onglets (Visual Only)
+        const tabs = document.querySelectorAll('.tab-btn');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

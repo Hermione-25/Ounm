@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Profil Commerce - Ounmon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#fbfafa;
+    color:rgb(7, 7, 7);
+    overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:rgb(251, 244, 239);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    right:-150px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:rgba(255, 255, 255, 0.963);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-100px;
+    left:-100px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 80px;
+    background:rgba(250, 229, 214, 0.8);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255, 255, 255, 0.934);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color:#FF7A1A;
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:rgb(13, 13, 13);
+    transition:0.3s;
+}
+
+.nav-links a:hover{
+    color:#FF7A1A;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.nav-buttons a{
+    text-decoration:none;
+    color:#0a0a0a;
+}
+
+.btn{
+    border:none;
+    padding:14px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-login{
+    background:#fb9026;
+    color:rgb(7, 7, 7);
+}
+
+.btn-register{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+/* ================= HERO ================= */
+
+.store-hero{
+    margin:130px 80px 50px;
+    position:relative;
+}
+
+.cover{
+    width:100%;
+    height:380px;
+    border-radius:40px;
+    overflow:hidden;
+    position:relative;
+}
+
+.cover img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.cover::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
+}
+
+.store-profile{
+    position:absolute;
+    bottom:-70px;
+    left:50px;
+    display:flex;
+    align-items:flex-end;
+    gap:25px;
+}
+
+.store-logo{
+    width:150px;
+    height:150px;
+    border-radius:35px;
+    object-fit:cover;
+    border:6px solid #353A40;
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+}
+
+.store-info h1{
+    font-size:52px;
+    margin-bottom:12px;
+}
+
+.store-meta{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    color:#d7d7d7;
+}
+
+.store-meta span{
+    color:#FF7A1A;
+    font-weight:700;
+}
+
+.store-actions{
+    position:absolute;
+    right:50px;
+    bottom:30px;
+    display:flex;
+    gap:20px;
+}
+
+.action-btn{
+    padding:16px 28px;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.follow-btn{
+    background:#fab696;
+    color:rgb(5, 5, 5);
+}
+
+.message-btn{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.25);
+}
+
+.message-btn:hover{
+    transform:translateY(-2px);
+}
+
+/* ================= MAIN CONTENT ================= */
+
+.main-content{
+    display:flex;
+    gap:35px;
+    padding:100px 80px 80px;
+}
+
+/* ================= LEFT SIDEBAR ================= */
+
+.sidebar{
+    width:340px;
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+}
+
+.card{
+    background:rgba(255, 188, 141, 0.8);
+    backdrop-filter:blur(14px);
+    border-radius:30px;
+    padding:30px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.card-title{
+    font-size:26px;
+    margin-bottom:25px;
+    color:#FF7A1A;
+}
+
+/* ================= ABOUT ================= */
+
+.about-text{
+    color:#d7d7d7;
+    line-height:1.9;
+}
+
+/* ================= STATS ================= */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+}
+
+.stat-box{
+    background:#fda481;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+}
+
+.stat-box h2{
+    color:#FF7A1A;
+    margin-bottom:8px;
+}
+
+/* ================= HOURS ================= */
+
+.hours-list{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.hour-item{
+    display:flex;
+    justify-content:space-between;
+    color:#d7d7d7;
+}
+
+/* ================= MAIN PRODUCTS ================= */
+
+.content{
+    flex:1;
+}
+
+.section-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:35px;
+}
+
+.section-title{
+    font-size:42px;
+}
+
+.filter-btn{
+    background:#f6a479;
+    border:none;
+    color:white;
+    padding:14px 20px;
+    border-radius:16px;
+    cursor:pointer;
+}
+
+/* ================= PRODUCTS ================= */
+
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:30px;
+}
+
+.product-card{
+    background:rgba(248, 169, 129, 0.85);
+    border-radius:30px;
+    overflow:hidden;
+    transition:0.4s;
+    border:1px solid rgba(255,255,255,0.05);
+    cursor:pointer;
+}
+
+.product-card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 15px 40px rgba(255,122,26,0.08);
+}
+
+.product-image{
+    position:relative;
+}
+
+.product-image img{
+    width:100%;
+    height:240px;
+    object-fit:cover;
+}
+
+.favorite{
+    position:absolute;
+    top:18px;
+    right:18px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.product-content{
+    padding:24px;
+}
+
+.product-content h3{
+    margin-bottom:10px;
+    font-size:24px;
+}
+
+.product-content p{
+    color:#d2d2d2;
+    margin-bottom:15px;
+}
+
+.price{
+    color:#FF7A1A;
+    font-size:24px;
+    font-weight:700;
+}
+
+/* ================= GALLERY ================= */
+
+.gallery{
+    margin-top:80px;
+}
+
+.gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+}
+
+.gallery-grid img{
+    width:100%;
+    height:240px;
+    object-fit:cover;
+    border-radius:25px;
+    transition:0.3s;
+}
+
+.gallery-grid img:hover{
+    transform:scale(1.03);
+}
+
+/* ================= REVIEWS ================= */
+
+.reviews{
+    margin-top:80px;
+}
+
+.review-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:30px;
+}
+
+.review-card{
+    background:rgba(252, 207, 183, 0.8);
+    border-radius:30px;
+    padding:30px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.review-header{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.review-header img{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.review-name{
+    font-weight:700;
+}
+
+.review-stars{
+    color:#FF7A1A;
+}
+
+.review-text{
+    color:#d5d5d5;
+    line-height:1.8;
+}
+
+/* ================= MAP ================= */
+
+.map-section{
+    margin-top:80px;
+}
+
+.map{
+    overflow:hidden;
+    border-radius:35px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.map img{
+    width:100%;
+    height:450px;
+    object-fit:cover;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1200px){
+
+    .main-content{
+        flex-direction:column;
+    }
+
+    .sidebar{
+        width:100%;
+    }
+
+}
+
+@media(max-width:900px){
+
+    .navbar{
+        padding:0 20px;
+    }
+
+    .nav-links{
+        display:none;
+    }
+
+    .store-hero{
+        margin:120px 20px 40px;
+    }
+
+    .main-content{
+        padding:100px 20px 60px;
+    }
+
+    .store-profile{
+        flex-direction:column;
+        align-items:flex-start;
+        left:30px;
+    }
+
+    .store-info h1{
+        font-size:38px;
+    }
+
+    .store-actions{
+        position:static;
+        margin-top:30px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links">
+        <a href="accueil.html">Accueil</a>
+        <a href="categories.html">Catégories</a>
+        <a href="commerce.html">Commerces</a>
+        <a href="offre.html">Offres</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn btn-login"><a href="connexion.html">Connexion</a></button>
+        <button class="btn btn-register"><a href="inscription.html">Inscription</a></button>
+    </div>
+
+</nav>
+
+
+<section class="store-hero">
+
+    <div class="cover">
+
+        <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1400&auto=format&fit=crop">
+
+    </div>
+
+    <div class="store-profile">
+
+        <img class="store-logo"
+        src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1400&auto=format&fit=crop">
+
+        <div class="store-info">
+
+            <h1>Le Gourmet</h1>
+
+            <div class="store-meta">
+                <p><span>⭐ 4.9</span> • 1500 avis</p>
+                <p>📍 Cotonou</p>
+                <p>🚚 Livraison rapide</p>
+                <p>🕒 Ouvert maintenant</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="store-actions">
+
+        <button class="action-btn follow-btn">
+            ❤️ Suivre
+        </button>
+
+        <button class="action-btn message-btn">
+            💬 Contacter
+        </button>
+
+    </div>
+
+</section>
+
+
+
+<section class="main-content">
+
+
+    <div class="sidebar">
+
+  
+
+        <div class="card">
+
+            <h2 class="card-title">À propos</h2>
+
+            <p class="about-text">
+                Restaurant premium spécialisé dans la cuisine italienne
+                et les plats gourmets avec livraison rapide à Cotonou.
+            </p>
+
+        </div>
+
+      
+
+        <div class="card">
+
+            <h2 class="card-title">Statistiques</h2>
+
+            <div class="stats">
+
+                <div class="stat-box">
+                    <h2>4.9</h2>
+                    <p>Note</p>
+                </div>
+
+                <div class="stat-box">
+                    <h2>1500+</h2>
+                    <p>Clients</p>
+                </div>
+
+                <div class="stat-box">
+                    <h2>250</h2>
+                    <p>Produits</p>
+                </div>
+
+                <div class="stat-box">
+                    <h2>5 ans</h2>
+                    <p>Expérience</p>
+                </div>
+
+            </div>
+
+        </div>
+
+       
+
+        <div class="card">
+
+            <h2 class="card-title">Horaires</h2>
+
+            <div class="hours-list">
+
+                <div class="hour-item">
+                    <p>Lundi</p>
+                    <span>08h - 22h</span>
+                </div>
+
+                <div class="hour-item">
+                    <p>Mardi</p>
+                    <span>08h - 22h</span>
+                </div>
+
+                <div class="hour-item">
+                    <p>Mercredi</p>
+                    <span>08h - 22h</span>
+                </div>
+
+                <div class="hour-item">
+                    <p>Jeudi</p>
+                    <span>08h - 22h</span>
+                </div>
+
+                <div class="hour-item">
+                    <p>Vendredi</p>
+                    <span>08h - 00h</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+  
+
+    <div class="content">
+
+        
+
+        <div class="section-header">
+
+            <h2 class="section-title">
+                Produits populaires
+            </h2>
+
+            <button class="filter-btn">
+                Filtrer ▼
+            </button>
+
+        </div>
+
+        <div class="products">
+
+       
+
+            <div class="product-card">
+
+                <div class="product-image">
+
+                    <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1400&auto=format&fit=crop">
+
+                    <div class="favorite">
+                        ❤️
+                    </div>
+
+                </div>
+
+                <div class="product-content">
+
+                    <h3>Pizza Margherita</h3>
+
+                    <p>Pizza italienne premium</p>
+
+                    <div class="price">
+                        3500 FCFA
+                    </div>
+
+                </div>
+
+            </div>
+
+       
+
+            <div class="product-card">
+
+                <div class="product-image">
+
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1400&auto=format&fit=crop">
+
+                    <div class="favorite">
+                        ❤️
+                    </div>
+
+                </div>
+
+                <div class="product-content">
+
+                    <h3>Burger Deluxe</h3>
+
+                    <p>Burger gourmet maison</p>
+
+                    <div class="price">
+                        2800 FCFA
+                    </div>
+
+                </div>
+
+            </div>
+
+        
+
+            <div class="product-card">
+
+                <div class="product-image">
+
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1400&auto=format&fit=crop">
+
+                    <div class="favorite">
+                        ❤️
+                    </div>
+
+                </div>
+
+                <div class="product-content">
+
+                    <h3>Salade César</h3>
+
+                    <p>Healthy food fraîche</p>
+
+                    <div class="price">
+                        2200 FCFA
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+   
+
+        <div class="gallery">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Galerie
+                </h2>
+
+            </div>
+
+            <div class="gallery-grid">
+
+                <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1400&auto=format&fit=crop">
+
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1400&auto=format&fit=crop">
+
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1400&auto=format&fit=crop">
+
+                <img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1400&auto=format&fit=crop">
+
+            </div>
+
+        </div>
+
+
+
+        <div class="reviews">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    Avis clients
+                </h2>
+
+            </div>
+
+            <div class="review-grid">
+
+                <div class="review-card">
+
+                    <div class="review-header">
+
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg">
+
+                        <div>
+                            <div class="review-name">Sarah</div>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+
+                    </div>
+
+                    <p class="review-text">
+                        Excellent restaurant avec une livraison rapide
+                        et des plats délicieux.
+                    </p>
+
+                </div>
+
+                <div class="review-card">
+
+                    <div class="review-header">
+
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg">
+
+                        <div>
+                            <div class="review-name">David</div>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+
+                    </div>
+
+                    <p class="review-text">
+                        Très bon service et ambiance incroyable.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+      
+
+        <div class="map-section">
+
+            <div class="section-header">
+
+                <h2 class="section-title">
+                    📍 Localisation
+                </h2>
+
+            </div>
+
+            <div class="map">
+
+                <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html> 
+
+
+
+
+

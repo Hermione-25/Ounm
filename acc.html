@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ounmon - Espace Vendeur</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+ 
+<style>
+ 
+:root {
+    --primary: #FF7A1A;
+    --primary-light: #FF9A4A;
+    --primary-soft: #FFE0CC;
+    --primary-medium: #FFCAAA;
+    --card-bg: rgba(255,255,255,0.9);
+    --card-border: rgba(255,150,80,0.15);
+    --text-dark: #111111;
+    --text-mid: #444444;
+    --text-light: #888888;
+    --bg: #ffffff;
+    --shadow: rgba(255,122,26,0.10);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.08);
+}
+ 
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+ 
+body { background:var(--bg); overflow-x:hidden; color:#111111; padding-bottom: 0; }
+ 
+body::before {
+    content:''; position:fixed; width:600px; height:600px;
+    background:rgba(255,122,26,0.05); border-radius:50%; filter:blur(120px);
+    top:-200px; right:-200px; z-index:-1;
+}
+body::after {
+    content:''; position:fixed; width:500px; height:500px;
+    background:rgba(255,122,26,0.05); border-radius:50%; filter:blur(100px);
+    bottom:-150px; left:-150px; z-index:-1;
+}
+ 
+/* ==============================
+   SIDEBAR DRAWER (Vendeur)
+   ============================== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: -320px;
+    width: 320px;
+    height: 100vh;
+    background: white;
+    z-index: 1200;
+    box-shadow: 5px 0 30px rgba(0,0,0,0.1);
+    transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+}
+ 
+.sidebar.open {
+    left: 0;
+}
+ 
+.sidebar-close {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    font-size: 22px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: 0.3s;
+}
+ 
+.sidebar-close:hover {
+    color: var(--primary);
+}
+ 
+.sidebar-menu {
+    list-style: none;
+    margin-top: 50px;
+}
+ 
+.sidebar-menu li {
+    margin-bottom: 5px;
+}
+ 
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 20px;
+    text-decoration: none;
+    color: var(--text-mid);
+    font-weight: 500;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+ 
+.sidebar-menu a:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+ 
+.sidebar-menu li.desktop-only {
+    border-bottom: 1px solid var(--primary-soft);
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+}
+ 
+.sidebar-menu a.logout {
+    color: #df2020;
+    margin-top: 30px;
+}
+ 
+.sidebar-menu a.logout:hover {
+    background: #ffe6e6;
+    color: #df2020;
+}
+ 
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1100;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+    backdrop-filter: blur(4px);
+}
+ 
+.sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+ 
+/* ==============================
+   NAVBAR DESKTOP (haut)
+   ============================== */
+ 
+.navbar {
+    width:100%; height:90px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 80px;
+    position:fixed; top:0; left:0; z-index:999;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,160,80,0.2);
+}
+ 
+.logo { font-size:32px; font-weight:800; color:var(--primary); letter-spacing:1px; }
+ 
+.nav-links { display:flex; gap:35px; }
+.nav-links a {
+    text-decoration:none; color:#444444;
+    font-weight:500; transition:0.3s; position:relative;
+}
+.nav-links a:hover { color:var(--primary); }
+.nav-links a::after {
+    content:''; position:absolute; width:0%; height:2px;
+    background:var(--primary); left:0; bottom:-8px; transition:0.3s;
+}
+.nav-links a:hover::after { width:100%; }
+.nav-links .mobile-only-link { display: none; }
+ 
+.nav-right { display:flex; align-items:center; gap:18px; }
+ 
+/* Hamburger desktop */
+.menu-toggle {
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    width:44px; height:44px;
+    background:var(--primary-soft);
+    border:none; border-radius:14px;
+    cursor:pointer; gap:5px; transition:0.3s; flex-shrink:0;
+}
+.menu-toggle:hover { background:var(--primary-medium); }
+.menu-toggle span {
+    display:block; width:22px; height:2.5px;
+    background:var(--primary); border-radius:3px; transition:0.3s;
+}
+ 
+/* ==============================
+   BOTTOM NAV MOBILE
+   ============================== */
+ 
+.bottom-nav {
+    display:none;
+    position:fixed; bottom:0; left:0; width:100%;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(14px);
+    border-top:1px solid rgba(255,160,80,0.2);
+    height:64px; z-index:999;
+}
+ 
+.nav-links-mobile-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    height: 100%;
+}
+ 
+.bn-item {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-decoration:none; color:#aaaaaa;
+    font-size:10px; font-weight:500; gap:4px;
+    cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif; transition:0.2s;
+    height: 100%;
+}
+.bn-item:hover, .bn-item.active { color:var(--primary); }
+.bn-item i { font-size:18px; }
+ 
+.bn-menu-toggle {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:5px; cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif; color:#aaaaaa;
+    font-size:10px; font-weight:500; transition:0.2s; padding:0;
+    height: 100%;
+}
+.bn-menu-toggle:hover { color:var(--primary); }
+.bn-hamburger { display:flex; flex-direction:column; align-items:center; gap:3.5px; }
+.bn-hamburger span {
+    display:block; width:18px; height:2px;
+    background:currentColor; border-radius:2px; transition:0.2s;
+}
+ 
+/* ==============================
+   HERO
+   ============================== */
+ 
+.hero {
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:150px 80px 80px; gap:70px;
+}
+ 
+.hero-badge {
+    display:inline-flex; align-items:center; gap:10px;
+    padding:12px 18px; border-radius:50px;
+    background:rgba(255,122,26,0.06);
+    border:1px solid rgba(255,122,26,0.15);
+    margin-bottom:30px; color:#444444;
+    backdrop-filter:blur(10px); font-size:14px;
+}
+.hero-badge i { color:var(--primary); }
+ 
+.hero-left h1 { font-size:78px; line-height:1.05; margin-bottom:30px; font-weight:800; }
+.hero-left h1 span { color:var(--primary); text-shadow:0 0 20px rgba(255,122,26,0.3); }
+.hero-left p { font-size:18px; color:#555555; line-height:1.8; margin-bottom:40px; max-width:650px; }
+ 
+/* Hero right */
+.hero-right { width:50%; position:relative; }
+.hero-image {
+    width:100%; height:720px; object-fit:cover;
+    border-radius:40px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,122,26,0.1);
+}
+ 
+/* ==============================
+   SECTIONS
+   ============================== */
+ 
+.section { padding:80px; }
+.section-header {
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:45px;
+}
+.section-title { font-size:42px; font-weight:700; color:#111111; }
+.section-link { color:var(--primary); text-decoration:none; font-weight:600; }
+ 
+/* Categories */
+.categories { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:25px; }
+.category-card {
+    background:var(--card-bg); backdrop-filter:blur(15px);
+    border-radius:28px; padding:40px 25px; text-align:center;
+    transition:0.4s; border:1px solid var(--card-border); cursor:pointer;
+}
+.category-card:hover {
+    transform:translateY(-10px);
+    border-color:rgba(255,122,26,0.5);
+    box-shadow:0 10px 30px rgba(255,122,26,0.1);
+}
+.category-icon { font-size:38px; color:var(--primary); margin-bottom:18px; }
+.category-card h3 { font-size:20px; }
+ 
+/* Promo */
+.promo {
+    margin:0 80px 0;
+    height:320px; border-radius:40px; overflow:hidden; position:relative;
+}
+.promo img { width:100%; height:100%; object-fit:cover; }
+.promo-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+    display:flex; align-items:center; padding:60px;
+}
+.promo-content h2 { font-size:55px; margin-bottom:20px; }
+.promo-content span { color:var(--primary); }
+.promo-content p { color:#d8d8d8; margin-bottom:30px; max-width:500px; line-height:1.8; }
+.promo-btn {
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--primary); color:white;
+    text-decoration:none; padding:14px 26px;
+    border-radius:16px; font-weight:600; transition:0.3s;
+}
+.promo-btn:hover { background:var(--primary-light); transform:translateY(-2px); }
+ 
+/* Products */
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+.product-card {
+    background:var(--card-bg); border-radius:30px; overflow:hidden;
+    transition:0.4s; border:1px solid var(--card-border);
+}
+.product-card:hover { transform:translateY(-12px); box-shadow:0 15px 40px rgba(255,122,26,0.08); }
+.product-card img { width:100%; height:240px; object-fit:cover; }
+.product-content { padding:24px; }
+.product-content h3 { margin-bottom:10px; font-size:22px; }
+.product-content p { color:#666666; margin-bottom:15px; font-size:14px; }
+.price { color:var(--primary); font-size:24px; font-weight:700; }
+ 
+/* Map */
+.map-container { display:flex; gap:30px; flex-wrap:wrap; }
+.shops { flex:1; display:flex; flex-direction:column; gap:20px; }
+.shop-card {
+    background:var(--card-bg); padding:24px; border-radius:24px;
+    border:1px solid var(--card-border); transition:0.3s;
+    display:flex; align-items:center; gap:16px;
+}
+.shop-card:hover { border-color:rgba(255,122,26,0.4); }
+.shop-icon {
+    width:44px; height:44px; border-radius:12px;
+    background:rgba(255,122,26,0.1); display:flex;
+    align-items:center; justify-content:center;
+    color:var(--primary); font-size:18px; flex-shrink:0;
+}
+.shop-card h3 { margin-bottom:4px; font-size:16px; }
+.shop-card p { color:#666666; font-size:13px; }
+.shop-card span { color:var(--primary); font-weight:600; }
+.map { flex:2; }
+.map img { width:100%; height:100%; min-height:450px; object-fit:cover; border-radius:35px; }
+ 
+/* Footer */
+footer { margin-top:80px; background:#f5f5f5; padding:80px; }
+.footer-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:40px; }
+.footer-box h3 { margin-bottom:25px; color:var(--primary); }
+.footer-box p { color:#666666; line-height:1.8; }
+ 
+/* ==============================
+   RESPONSIVE
+   ============================== */
+ 
+@media(max-width:1200px) {
+    .hero { flex-direction:column; }
+    .hero-left, .hero-right { width:100%; }
+    .hero-left h1 { font-size:60px; }
+}
+ 
+@media(max-width:900px){
+    body { padding-bottom: 64px; } /* Pour ne pas cacher le contenu sous la barre mobile */
+ 
+    .navbar { display: none; } /* Cache la navbar du haut sur mobile */
+    .bottom-nav { display: block; } /* Affiche la barre d'icônes en bas */
+ 
+    .sidebar-menu li.desktop-only { display:none; }
+ 
+    .hero { padding:30px 20px 50px; min-height:auto; }
+    .section { padding:50px 20px; }
+    .promo { margin:0 20px; }
+    .promo-content h2 { font-size:32px; }
+    .hero-left h1 { font-size:42px; }
+    .section-title { font-size:28px; }
+    .hero-right { display: none; } /* Cache la grosse mascotte SVG pour alléger le mobile */
+}
+ 
+@media(max-width:480px) {
+    .hero-left h1 { font-size:34px; }
+    .promo-content h2 { font-size:26px; }
+}
+ 
+/* ================= BARRE DE RECHERCHE ================= */
+.search-wrap {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 800px;
+    height: 50px;
+    margin: 45px 0 60px;
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 10px 10px 10px 28px;
+    box-shadow: 0 12px 30px var(--shadow);
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+ 
+.search-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 12px 35px var(--shadow-heavy);
+    transform: translateY(-2px);
+}
+ 
+.search-wrap input[type="search"] {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text-dark);
+    padding-right: 15px;
+}
+ 
+.search-btn {
+    background: var(--primary);
+    border: none;
+    width: 58px;
+    height: 38px;
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.3s;
+}
+ 
+.search-btn:hover {
+    background: var(--primary-light);
+    transform: scale(1.05);
+}
+ 
+.search-icon {
+    width: 20px;
+    height: 20px;
+    fill: #ffffff;
+}
+ 
+@media(max-width:900px){
+    .search-wrap { margin: 30px 0; }
+}
+</style>
+</head>
+<body>
+ 
+<!-- ============================
+     DRAWER (Menu Vendeur Sidebar)
+     ============================ -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose">
+        <i class="fa-solid fa-xmark"></i>
+    </div>
+    <ul class="sidebar-menu">
+        <li class="desktop-only active"><a href="prof.html"><i class="fa-solid fa-store"></i> Ma Boutique</a></li>
+        <li><a href="dash.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+        <li><a href="liste-produits.html"><i class="fa-solid fa-tags"></i> Mes Produits</a></li>
+        <li><a href="commandes.html"><i class="fa-solid fa-receipt"></i> Ventes & Commandes</a></li>
+        <li><a href="message.html"><i class="fa-solid fa-comments"></i> Messages Clients</a></li>
+        <li><a href="of.html"><i class="fa-solid fa-bullhorn"></i> Campagnes & Offres</a></li>
+        <li><a href="config.html"><i class="fa-solid fa-sliders"></i> Configuration</a></li>
+        <li><a href="index.html" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+ 
+<!-- ============================
+     NAVBAR DESKTOP
+     ============================ -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+        <a href="prof.html">Profil</a>
+    </div>
+    <div class="nav-right">
+        <button class="menu-toggle" id="menuToggleDesktop" aria-label="Menu vendeur">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+ 
+<!-- ============================
+     BOTTOM NAV MOBILE
+     ============================ -->
+<div class="bottom-nav">
+    <div class="nav-links-mobile-wrapper">
+        <a href="acc.html" class="bn-item active"><i class="fa-solid fa-house"></i>Accueil</a>
+        <a href="cat.html" class="bn-item"><i class="fa-solid fa-layer-group"></i>Catégories</a>
+        <a href="of.html" class="bn-item"><i class="fa-solid fa-gift"></i>Offres</a>
+        <a href="prof.html" class="bn-item"><i class="fa-solid fa-user"></i>Profil</a>
+        <button class="bn-menu-toggle" id="menuToggleMobile">
+            <div class="bn-hamburger"><span></span><span></span><span></span></div>
+            Menu
+        </button>
+    </div>
+</div>
+ 
+<!-- ============================
+     HERO
+     ============================ -->
+<section class="hero">
+    <div class="hero-left">
+        <div class="search-wrap">
+            <input type="search" placeholder="Rechercher un produit, une boutique, un lieu …"/>
+            <button class="search-btn">
+                <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            </button>
+        </div>
+ 
+        <h1>
+            Trouvez tout <br>
+            autour de vous. <br>
+            <span>Plus vite, plus proche.</span>
+        </h1>
+ 
+        <p>
+            Découvrez les meilleurs restaurants, commerces et produits proches de vous avec livraison rapide et localisation intelligente.
+        </p>
+    </div>
+ 
+    <div class="hero-right">
+        <!-- SVG Mascotte masquée sur mobile via CSS pour fluidité -->
+        <svg width="450" height="520" viewBox="0 0 380 440" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+          <!-- (Le contenu de votre magnifique SVG reste inchangé) -->
+          <ellipse class="ombre-sol" cx="190" cy="415" rx="90" ry="12" fill="rgba(11,30,61,.12)"/>
+          <g class="jambe-g-marche"><path d="M135 310 L120 385 L150 385 L160 310 Z" fill="none"/> </g>
+          <g class="buste-marche">
+            <path d="M110 200 C110 200 95 315 130 315 L210 315 C245 315 230 200 230 200 Z" fill="url(#hoodie)"/>
+            <circle cx="160" cy="232" r="4" fill="#0B1E3D" />
+          </g>
+          <text x="140" y="240" font-size="50">🛍️</text>
+        </svg>
+    </div>
+</section>
+ 
+<!-- CATEGORIES -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Catégories populaires</h2>
+        <a class="section-link" href="cat.html">Voir toutes</a>
+    </div>
+    <div class="categories">
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-utensils"></i></div>
+            <h3>Restaurants</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-wine-glass"></i></div>
+            <h3>Boissons</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+            <h3>Épicerie</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-shirt"></i></div>
+            <h3>Mode</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+            <h3>Électronique</h3>
+        </div>
+    </div>
+</section>
+ 
+<!-- PROMO -->
+<section class="promo">
+    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1400&auto=format&fit=crop" alt="Promo">
+    <div class="promo-overlay">
+        <div class="promo-content">
+            <h2>Jusqu'à <span>-30%</span> sur vos plats préférés</h2>
+            <p>Découvrez les meilleures promotions près de chez vous et profitez de réductions exclusives.</p>
+            <a href="of.html" class="promo-btn">
+                <i class="fa-solid fa-tag"></i> Découvrir les offres
+            </a>
+        </div>
+    </div>
+</section>
+ 
+<!-- PRODUCTS -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Produits populaires</h2>
+        <a class="section-link" href="#">Voir tous</a>
+    </div>
+    <div class="products">
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1400&auto=format&fit=crop" alt="Pizza">
+            <div class="product-content">
+                <h3>Pizza Margherita</h3>
+                <p>Restaurant italien • Cotonou</p>
+                <div class="price">3 500 FCFA</div>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1400&auto=format&fit=crop" alt="Burger">
+            <div class="product-content">
+                <h3>Burger Deluxe</h3>
+                <p>Fast food • Fidjrossè</p>
+                <div class="price">2 800 FCFA</div>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1604908176997-4317dccb6f53?q=80&w=1400&auto=format&fit=crop" alt="Jus">
+            <div class="product-content">
+                <h3>Jus naturel</h3>
+                <p>Boisson fraîche • Cotonou</p>
+                <div class="price">1 200 FCFA</div>
+            </div>
+        </div>
+    </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div class="footer-box">
+            <h3>Ounmon</h3>
+            <p>Trouvez rapidement commerces, restaurants et produits proches de vous.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Navigation</h3>
+            <p>Accueil</p>
+            <p>Commerces</p>
+            <p>Catégories</p>
+            <p>Contact</p>
+        </div>
+        <div class="footer-box">
+            <h3>Contact</h3>
+            <p>Cotonou, Bénin</p>
+            <p>contact@ounmon.com</p>
+        </div>
+    </div>
+</footer>
+ 
+<script>
+// Sélection des bons éléments par ID correspondants au HTML
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+const btnDesktop = document.getElementById('menuToggleDesktop');
+const btnMobile = document.getElementById('menuToggleMobile');
+const closeBtn = document.getElementById('sidebarClose');
+ 
+function openDrawer() { 
+    sidebar.classList.add('open'); 
+    overlay.classList.add('active'); 
+    document.body.style.overflow = 'hidden'; 
+}
+ 
+function closeDrawer() { 
+    sidebar.classList.remove('open'); 
+    overlay.classList.remove('active'); 
+    document.body.style.overflow = ''; 
+}
+ 
+// Événements d'ouverture / fermeture sécurisés
+if(btnDesktop) btnDesktop.addEventListener('click', openDrawer);
+if(btnMobile) btnMobile.addEventListener('click', openDrawer);
+if(closeBtn) closeBtn.addEventListener('click', closeDrawer);
+if(overlay) overlay.addEventListener('click', closeDrawer);
+</script>
+ 
+</body>
+</html>

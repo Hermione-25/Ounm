@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi de vos commandes - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            /* Statuts */
+            --green: #10b981;
+            --green-soft: rgba(16, 185, 129, 0.1);
+            --orange: #ff9f1a;
+            --orange-soft: rgba(255, 159, 26, 0.1);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.07);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.05);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .cart-icon{ position:relative; }
+        .cart-icon a{ text-decoration:none; color: var(--text-dark); font-size: 22px; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT METRIC ================= */
+        .profile-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+           
+        }
+
+        .profile-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .profile-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .profile-sidebar-menu li.active a, .profile-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+
+        /* Zone principale (Commandes) */
+        .profile-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 55px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+        }
+
+        .profile-header-text { margin-bottom: 40px; }
+        .profile-header-text h1 { font-size: 36px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; margin-bottom: 8px; }
+        .profile-header-text p { color: var(--text-mid); font-size: 15px; }
+
+        /* ================= CARDS COMMANDES ================= */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .order-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(255, 122, 26, 0.08);
+            border-radius: 28px;
+            padding: 30px;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .order-card:hover {
+            transform: translateY(-4px);
+            background: #ffffff;
+            box-shadow: 0 15px 35px var(--shadow);
+            border-color: var(--card-border);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 122, 26, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .order-info h3 { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+        .order-info p { font-size: 13px; color: var(--text-light); font-weight: 500; }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .status-badge.delivered { background: var(--green-soft); color: var(--green); }
+        .status-badge.pending { background: var(--orange-soft); color: var(--orange); }
+
+        .order-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .order-products-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-img-wrap {
+            width: 65px;
+            height: 65px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #f5f5f5;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+
+        .product-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .products-details-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .products-details-text .items-count { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+        .products-details-text .shop-name { font-size: 13px; color: var(--text-light); }
+
+        .order-total { text-align: right; }
+        .order-total .price-label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .order-total .price-amount { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+        .order-footer {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 122, 26, 0.05);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn-order-secondary {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-mid);
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-order-secondary:hover { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+        .btn-order-primary {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow-heavy);
+            transition: 0.3s;
+        }
+        .btn-order-primary:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .profile-container { grid-template-columns: 1fr; gap: 0; }
+            .profile-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc2.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat2.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm2.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="profile.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of2.html"]::before { content: "\f06b"; } 
+            .nav-links a[href="cont2.html"]::before { content: "\f0e0"; }
+
+            .profile-container { margin: 40px auto 120px; padding: 0 20px; }
+            .profile-content-right { padding: 40px 20px; border-radius: 30px; }
+            .profile-header-text h1 { font-size: 28px; }
+            
+            .order-body { flex-direction: column; align-items: flex-start; gap: 15px; }
+            .order-total { text-align: left; width: 100%; border-top: 1px dashed rgba(0,0,0,0.05); padding-top: 12px; }
+            .order-footer { justify-content: space-between; }
+            .btn-order-secondary, .btn-order-primary { flex: 1; text-align: center; padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> Mon compte</a></li>
+        <li><a href="dash.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li class="active"><a href="panier.html"><i class="fa-solid fa-box"></i> Mes commandes</a></li>
+        <li><a href="message.html"><i class="fa-solid fa-comment-dots"></i> Messages</a></li>
+        <li><a href="favoris.html"><i class="fa-solid fa-heart"></i> Favoris</a></li>
+        <li><a href="#"><i class="fa-solid fa-location-dot"></i> Adresses</a></li>
+        <li><a href="index.html" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc2.html">Accueil</a>
+        <a href="cat2.html" class="active">Catégories</a>
+        <a href="comm2.html">Commerces</a>
+        <a href="profile.html" class="mobile-only-link">Profil</a> 
+        <a href="of2.html">Offres</a>
+        <a href="cont2.html">Contact</a>
+        
+        <div class="menu-toggle mobile-item open-menu-btn">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="profile-container">
+
+
+    <!-- Zone Contenu Central : Suivi des commandes -->
+    <section class="profile-content-right">
+        <div class="profile-header-text">
+            <h1>Suivi de vos commandes</h1>
+            <p>Consultez l'historique et le statut en temps réel de vos achats.</p>
+        </div>
+
+        <div class="orders-list">
+
+            <!-- COMMANDE 1 -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3>Commande N° #OM-8942</h3>
+                        <p>Placée le 4 Juin 2026 à 14:22</p>
+                    </div>
+                    <span class="status-badge pending">En préparation</span>
+                </div>
+                <div class="order-body">
+                    <div class="order-products-preview">
+                        <div class="product-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=300&auto=format&fit=crop" alt="Pizza">
+                        </div>
+                        <div class="product-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?q=80&w=300&auto=format&fit=crop" alt="Dessert">
+                        </div>
+                        <div class="products-details-text">
+                            <span class="items-count">2 articles commandés</span>
+                            <span class="shop-name">Chez Maman Bénin • Haie Vive</span>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span class="price-label">Total</span>
+                        <div class="price-amount">14.500 F CFA</div>
+                    </div>
+                </div>
+                <div class="order-footer">
+                    <button class="btn-order-secondary">Suivre le livreur</button>
+                    <button class="btn-order-primary">Détails</button>
+                </div>
+            </div>
+
+            <!-- COMMANDE 2 -->
+            <div class="order-card">
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3>Commande N° #OM-7611</h3>
+                        <p>Placée le 29 Mai 2026 à 19:05</p>
+                    </div>
+                    <span class="status-badge delivered">Livrée</span>
+                </div>
+                <div class="order-body">
+                    <div class="order-products-preview">
+                        <div class="product-img-wrap">
+                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=300&auto=format&fit=crop" alt="Montre">
+                        </div>
+                        <div class="products-details-text">
+                            <span class="items-count">1 article livré</span>
+                            <span class="shop-name">Glow & Style Boutique</span>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span class="price-label">Total</span>
+                        <div class="price-amount">32.000 F CFA</div>
+                    </div>
+                </div>
+                <div class="order-footer">
+                    <button class="btn-order-secondary">Signaler un problème</button>
+                    <button class="btn-order-primary">Commander à nouveau</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<!-- SCRIPTS JS -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { 
+            sidebar.classList.add('open'); 
+            sidebarOverlay.classList.add('active'); 
+        }
+        function closeSidebar() { 
+            sidebar.classList.remove('open'); 
+            sidebarOverlay.classList.remove('active'); 
+        }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Offres & Promotions - Ounmon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#353A40;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+
+body::before{
+    content:'';
+    position:fixed;
+    width:500px;
+    height:500px;
+    background:rgba(255,122,26,0.08);
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    right:-150px;
+    z-index:-1;
+}
+
+body::after{
+    content:'';
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:rgba(255,122,26,0.05);
+    border-radius:50%;
+    filter:blur(100px);
+    bottom:-100px;
+    left:-100px;
+    z-index:-1;
+}
+
+/* ================= NAVBAR ================= */
+
+.navbar{
+    width:100%;
+    height:90px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 80px;
+    background:rgba(42,46,51,0.8);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,0.05);
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:999;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:800;
+    color:#FF7A1A;
+}
+
+.nav-links{
+    display:flex;
+    gap:35px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:white;
+    transition:0.3s;
+}
+
+.nav-links a:hover{
+    color:#FF7A1A;
+}
+
+.nav-buttons{
+    display:flex;
+    gap:15px;
+}
+
+.nav-buttons a{
+    text-decoration:none;
+    color:#f5f5f5;
+}
+
+.btn{
+    border:none;
+    padding:14px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.btn-login{
+    background:#454B52;
+    color:white;
+}
+
+.btn-register{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+/* ================= HERO ================= */
+
+.hero{
+    padding:150px 80px 60px;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:72px;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#FF7A1A;
+}
+
+.hero p{
+    font-size:20px;
+    color:#d6d6d6;
+    max-width:800px;
+    margin:auto;
+    line-height:1.8;
+}
+
+/* ================= TOP OFFER ================= */
+
+.top-offer{
+    margin:0 80px 80px;
+    background:linear-gradient(
+    135deg,
+    rgba(255,122,26,0.18),
+    rgba(42,46,51,0.9)
+    );
+    border-radius:40px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    border:1px solid rgba(255,255,255,0.05);
+    box-shadow:
+    0 20px 60px rgba(0,0,0,0.3),
+    0 0 40px rgba(255,122,26,0.08);
+}
+
+.offer-left{
+    flex:1;
+    padding:60px;
+}
+
+.offer-badge{
+    display:inline-block;
+    padding:10px 20px;
+    border-radius:50px;
+    background:rgba(255,255,255,0.1);
+    color:#FF7A1A;
+    margin-bottom:25px;
+    font-weight:700;
+}
+
+.offer-left h2{
+    font-size:58px;
+    line-height:1.2;
+    margin-bottom:25px;
+}
+
+.offer-left p{
+    color:#d6d6d6;
+    line-height:1.8;
+    margin-bottom:35px;
+}
+
+.offer-buttons{
+    display:flex;
+    gap:20px;
+}
+
+.offer-btn{
+    padding:16px 30px;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+    font-weight:700;
+    transition:0.3s;
+}
+
+.primary-btn{
+    background:#FF7A1A;
+    color:white;
+    box-shadow:0 0 25px rgba(255,122,26,0.3);
+}
+
+.secondary-btn{
+    background:#454B52;
+    color:white;
+}
+
+.primary-btn:hover{
+    transform:translateY(-3px);
+}
+
+.offer-right{
+    flex:1;
+}
+
+.offer-right img{
+    width:100%;
+    height:520px;
+    object-fit:cover;
+}
+
+/* ================= FILTERS ================= */
+
+.filters{
+    display:flex;
+    gap:20px;
+    padding:0 80px 50px;
+    flex-wrap:wrap;
+}
+
+.filter-btn{
+    background:#454B52;
+    border:none;
+    color:white;
+    padding:15px 24px;
+    border-radius:16px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:600;
+}
+
+.filter-btn:hover,
+.filter-btn.active{
+    background:#FF7A1A;
+}
+
+/* ================= OFFERS GRID ================= */
+
+.offers-section{
+    padding:0 80px 80px;
+}
+
+.section-title{
+    font-size:42px;
+    margin-bottom:40px;
+}
+
+.offers-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:35px;
+}
+
+.offer-card{
+    background:rgba(42,46,51,0.85);
+    border-radius:35px;
+    overflow:hidden;
+    transition:0.4s;
+    border:1px solid rgba(255,255,255,0.05);
+    position:relative;
+}
+
+.offer-card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 20px 50px rgba(255,122,26,0.08);
+}
+
+.offer-image{
+    position:relative;
+}
+
+.offer-image img{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+}
+
+.discount{
+    position:absolute;
+    top:20px;
+    left:20px;
+    background:#FF7A1A;
+    color:white;
+    padding:10px 18px;
+    border-radius:14px;
+    font-weight:700;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+
+.favorite{
+    position:absolute;
+    top:20px;
+    right:20px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(10px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+}
+
+.offer-content{
+    padding:28px;
+}
+
+.store-name{
+    color:#FF7A1A;
+    margin-bottom:12px;
+    font-weight:600;
+}
+
+.offer-content h3{
+    font-size:28px;
+    margin-bottom:15px;
+}
+
+.offer-content p{
+    color:#d4d4d4;
+    line-height:1.7;
+    margin-bottom:25px;
+}
+
+.price-box{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.new-price{
+    color:#FF7A1A;
+    font-size:32px;
+    font-weight:800;
+}
+
+.old-price{
+    color:#9e9e9e;
+    text-decoration:line-through;
+    font-size:20px;
+}
+
+.card-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.delivery{
+    color:#d6d6d6;
+}
+
+.buy-btn{
+    background:#FF7A1A;
+    border:none;
+    color:white;
+    padding:14px 20px;
+    border-radius:14px;
+    cursor:pointer;
+    font-weight:700;
+}
+
+/* ================= BANNER ================= */
+
+.banner{
+    margin:0 80px 80px;
+    background:rgba(42,46,51,0.85);
+    border-radius:40px;
+    padding:60px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.banner h2{
+    font-size:48px;
+    max-width:600px;
+}
+
+.banner span{
+    color:#FF7A1A;
+}
+
+.banner button{
+    background:#FF7A1A;
+    border:none;
+    color:white;
+    padding:18px 30px;
+    border-radius:18px;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1200px){
+
+    .top-offer{
+        flex-direction:column;
+    }
+
+}
+
+@media(max-width:900px){
+
+    .navbar{
+        padding:0 20px;
+    }
+
+    .nav-links{
+        display:none;
+    }
+
+    .hero{
+        padding:140px 20px 50px;
+    }
+
+    .hero h1{
+        font-size:48px;
+    }
+
+    .top-offer,
+    .banner{
+        margin:0 20px 60px;
+    }
+
+    .filters,
+    .offers-section{
+        padding:0 20px 50px;
+    }
+
+    .offer-left{
+        padding:40px;
+    }
+
+    .offer-left h2{
+        font-size:42px;
+    }
+
+    .banner{
+        flex-direction:column;
+        gap:30px;
+        text-align:center;
+    }
+
+    .banner h2{
+        font-size:36px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="logo">Ounmon</div>
+
+    <div class="nav-links">
+        <a href="accueil.html">Accueil</a>
+        <a href="categories.html">Catégories</a>
+        <a href="commerce.html">Commerces</a>
+        <a href="offre.html">Offres</a>
+        <a href="contact.html">Contact</a>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="btn btn-login"><a href="connexion.html">Connexion</a></button>
+        <button class="btn btn-register"><a href="inscription.html">Inscription</a></button>
+    </div>
+
+</nav>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <h1>
+        Les meilleures <span>offres</span> du moment
+    </h1>
+
+    <p>
+        Découvrez des promotions exclusives sur vos restaurants,
+        commerces et produits préférés proches de vous.
+    </p>
+
+</section>
+
+<!-- ================= TOP OFFER ================= -->
+
+<section class="top-offer">
+
+    <div class="offer-left">
+
+        <div class="offer-badge">
+            🔥 Offre limitée
+        </div>
+
+        <h2>
+            Jusqu'à 50% de réduction sur les pizzas
+        </h2>
+
+        <p>
+            Profitez des meilleures pizzas de Cotonou à prix réduit
+            avec livraison rapide directement chez vous.
+        </p>
+
+        <div class="offer-buttons">
+
+            <button class="offer-btn primary-btn">
+                Commander
+            </button>
+
+            <button class="offer-btn secondary-btn">
+                Voir le commerce
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="offer-right">
+
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1400&auto=format&fit=crop">
+
+    </div>
+
+</section>
+
+<!-- ================= FILTERS ================= -->
+
+<section class="filters">
+
+    <button class="filter-btn active">
+        Toutes
+    </button>
+
+    <button class="filter-btn">
+        Restaurants
+    </button>
+
+    <button class="filter-btn">
+        Électronique
+    </button>
+
+    <button class="filter-btn">
+        Livraison gratuite
+    </button>
+
+    <button class="filter-btn">
+        Flash sales
+    </button>
+
+    <button class="filter-btn">
+        Premium
+    </button>
+
+</section>
+
+<!-- ================= OFFERS ================= -->
+
+<section class="offers-section">
+
+    <h2 class="section-title">
+        Promotions populaires
+    </h2>
+
+    <div class="offers-grid">
+
+        <!-- CARD -->
+
+        <div class="offer-card">
+
+            <div class="offer-image">
+
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1400&auto=format&fit=crop">
+
+                <div class="discount">
+                    -40%
+                </div>
+
+                <div class="favorite">
+                    ❤️
+                </div>
+
+            </div>
+
+            <div class="offer-content">
+
+                <div class="store-name">
+                    Burger House
+                </div>
+
+                <h3>
+                    Burger Deluxe
+                </h3>
+
+                <p>
+                    Burger gourmet maison avec livraison rapide.
+                </p>
+
+                <div class="price-box">
+
+                    <div class="new-price">
+                        2800 FCFA
+                    </div>
+
+                    <div class="old-price">
+                        4500 FCFA
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="delivery">
+                        🚚 20 min
+                    </div>
+
+                    <button class="buy-btn">
+                        Commander
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="offer-card">
+
+            <div class="offer-image">
+
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1400&auto=format&fit=crop">
+
+                <div class="discount">
+                    -25%
+                </div>
+
+                <div class="favorite">
+                    ❤️
+                </div>
+
+            </div>
+
+            <div class="offer-content">
+
+                <div class="store-name">
+                    Healthy Food
+                </div>
+
+                <h3>
+                    Salade César
+                </h3>
+
+                <p>
+                    Repas healthy frais et équilibré.
+                </p>
+
+                <div class="price-box">
+
+                    <div class="new-price">
+                        2200 FCFA
+                    </div>
+
+                    <div class="old-price">
+                        3000 FCFA
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="delivery">
+                        🚚 15 min
+                    </div>
+
+                    <button class="buy-btn">
+                        Commander
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="offer-card">
+
+            <div class="offer-image">
+
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1400&auto=format&fit=crop">
+
+                <div class="discount">
+                    -30%
+                </div>
+
+                <div class="favorite">
+                    ❤️
+                </div>
+
+            </div>
+
+            <div class="offer-content">
+
+                <div class="store-name">
+                    Tech Store
+                </div>
+
+                <h3>
+                    Smart Watch
+                </h3>
+
+                <p>
+                    Montre connectée premium avec suivi santé.
+                </p>
+
+                <div class="price-box">
+
+                    <div class="new-price">
+                        45 000 FCFA
+                    </div>
+
+                    <div class="old-price">
+                        65 000 FCFA
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+
+                    <div class="delivery">
+                        🚚 Livraison gratuite
+                    </div>
+
+                    <button class="buy-btn">
+                        Acheter
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= BANNER ================= -->
+
+<section class="banner">
+
+    <h2>
+        Activez les notifications pour ne jamais rater une <span>promotion</span>
+    </h2>
+
+    <button>
+        Activer maintenant
+    </button>
+
+</section>
+
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un produit - Ounmon</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF7A1A;
+            --primary-light: #FF9A4A;
+            --primary-soft: rgba(255, 122, 26, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 122, 26, 0.12);
+            --text-dark: #1a1a1a;
+            --text-mid: #555555;
+            --text-light: #999999;
+            --bg: #fcfcfd;
+            --shadow: rgba(255, 122, 26, 0.06);
+            --shadow-heavy: rgba(255, 122, 26, 0.18);
+            
+            --green: #10b981;
+            --green-soft: rgba(16, 185, 129, 0.1);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--text-dark);
+            overflow-x:hidden;
+        }
+
+        /* ================= BACKGROUND BLURS ================= */
+        body::before{
+            content:'';
+            position:fixed;
+            width:600px;
+            height:600px;
+            background: rgba(255,122,26,0.06);
+            border-radius:50%;
+            filter:blur(140px);
+            top:-200px;
+            right:-150px;
+            z-index:-1;
+        }
+
+        body::after{
+            content:'';
+            position:fixed;
+            width:500px;
+            height:500px;
+            background: rgba(255,122,26,0.04);
+            border-radius:50%;
+            filter:blur(120px);
+            bottom:-150px;
+            left:-150px;
+            z-index:-1;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar{
+            width:100%;
+            height:90px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:0 80px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--card-border);
+            position:fixed;
+            top:0;
+            left:0;
+            z-index:999;
+            box-shadow: 0 4px 30px var(--shadow);
+        }
+
+        .logo{ font-size:32px; font-weight:800; color: var(--primary); }
+        .nav-links{ display:flex; gap:35px; align-items: center; }
+        .nav-links a{ text-decoration:none; color: var(--text-mid); font-weight: 500; transition:0.3s; }
+        .nav-links a:hover, .nav-links a.active{ color: var(--primary); }
+        .nav-links .mobile-only-link { display: none; }
+        .menu-toggle { font-size: 24px; color: var(--text-dark); cursor: pointer; }
+
+        /* ================= SIDEBAR MOBILE ================= */
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100vh; background: white; z-index: 1000; box-shadow: 5px 0 30px rgba(0,0,0,0.05); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px 30px; }
+        .sidebar.open { left: 0; }
+        .sidebar-close { position: absolute; top: 25px; right: 25px; font-size: 22px; color: var(--text-mid); cursor: pointer; }
+        .sidebar-menu { list-style: none; margin-top: 50px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 15px; padding: 14px 20px; text-decoration: none; color: var(--text-mid); font-weight: 500; border-radius: 12px; transition: 0.3s; }
+        .sidebar-menu a:hover, .sidebar-menu li.active a { background: var(--primary-soft); color: var(--primary); }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.2); z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s; backdrop-filter: blur(4px); }
+        .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
+
+        /* ================= LAYOUT MERCHANTS ================= */
+        .vendor-container {
+            max-width: 1250px;
+            margin: 150px auto 80px;
+            padding: 0 40px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 50px;
+        }
+
+        .vendor-sidebar-menu { 
+            list-style: none; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 8px; 
+        }
+        .vendor-sidebar-menu a { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+            padding: 16px 20px; 
+            color: var(--text-mid); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            border-radius: 18px; 
+            transition: 0.3s; 
+        }
+        .vendor-sidebar-menu li.active a, .vendor-sidebar-menu a:hover { 
+            background: #ffffff; 
+            color: var(--primary); 
+            box-shadow: 0 10px 25px var(--shadow); 
+        }
+
+        /* Form Content Box */
+        .vendor-content-right {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.02);
+        }
+
+        .content-header { margin-bottom: 35px; }
+        .content-header h1 { font-size: 32px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.5px; margin-bottom: 6px; }
+        .content-header p { color: var(--text-mid); font-size: 14px; }
+
+        /* ================= FORM ARCHITECTURE ================= */
+        .product-form {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 122, 26, 0.05);
+            padding: 30px;
+            border-radius: 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title i { color: var(--primary); font-size: 18px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .span-2 { grid-column: span 2; }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--card-border);
+            background: #ffffff;
+            border-radius: 16px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-soft);
+        }
+        .input-group textarea { height: 110px; resize: none; }
+
+        /* Price Suffix Input Area */
+        .price-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .price-input-wrapper input { padding-right: 60px; }
+        .price-input-wrapper .currency {
+            position: absolute;
+            right: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-mid);
+        }
+
+        /* ================= UPLOAD ZONE ================= */
+        .media-upload-container {
+            border: 2px dashed rgba(255, 122, 26, 0.2);
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .media-upload-container:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .media-upload-container i { font-size: 32px; color: var(--primary); }
+        .media-upload-container p { font-size: 13px; font-weight: 500; color: var(--text-mid); }
+        .media-upload-container span { font-size: 11px; color: var(--text-light); }
+
+        /* ================= TOGGLE BUTTON SWITCH ================= */
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 15px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+        }
+        .toggle-details h4 { font-size: 14px; font-weight: 600; }
+        .toggle-details p { font-size: 12px; color: var(--text-light); }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #e2e8f0;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* ================= SUBMIT AREA ================= */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            border-top: 1px solid rgba(255, 122, 26, 0.08);
+            padding-top: 25px;
+        }
+        .btn {
+            padding: 15px 35px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+        }
+        .btn-cancel { background: transparent; color: var(--text-mid); }
+        .btn-cancel:hover { background: rgba(0,0,0,0.03); color: var(--text-dark); }
+        .btn-submit { background: var(--primary); color: white; box-shadow: 0 8px 25px var(--shadow-heavy); }
+        .btn-submit:hover { background: var(--primary-light); transform: translateY(-2px); }
+
+        /* ================= RESPONSIVE ================= */
+        @media(max-width:1100px) {
+            .vendor-container { grid-template-columns: 1fr; gap: 0; }
+            .vendor-sidebar-menu { display: none; }
+        }
+
+        @media(max-width:900px) {
+            .navbar { padding: 0 25px; top: auto; bottom: 0; height: 75px; border-top: 1px solid var(--card-border); border-bottom: none; box-shadow: 0 -4px 30px var(--shadow); }
+            .logo { display: none; }
+            .nav-links { display: flex; justify-content: space-around; width: 100%; gap: 0; }
+            .nav-links a { font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-light); }
+            .nav-links a::before { font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; }
+            .nav-links a[href="acc.html"]::before { content: "\f015"; } 
+            .nav-links a[href="cat.html"]::before { content: "\f00a"; } 
+            .nav-links a[href="comm.html"] { display: none; } 
+            .nav-links .mobile-only-link { display: flex; } 
+            .nav-links a[href="prof.html"]::before { content: "\f007"; } 
+            .nav-links a[href="of.html"]::before { content: "\f02b"; } 
+            .nav-links a[href="cont.html"]::before { content: "\f0e0"; }
+
+            .vendor-container { margin: 40px auto 120px; padding: 0 20px; }
+            .vendor-content-right { padding: 30px 20px; border-radius: 30px; }
+            .content-header h1 { font-size: 26px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .span-2 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR MOBILE -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></div>
+    <ul class="sidebar-menu">
+        <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+        <li class="active"><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits</a></li>
+        <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+        <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+        <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+    </ul>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links" id="navLinks">
+        <a href="acc.html">Accueil</a>
+        <a href="cat.html">Catégories</a>
+        <a href="comm.html">Commerces</a>
+        <a href="prof.html" class="mobile-only-link">Profil</a> 
+        <a href="of.html">Offres</a>
+        <a href="cont.html">Contact</a>
+        <div class="menu-toggle mobile-item open-menu-btn"><i class="fa-solid fa-bars"></i></div>
+    </div>
+</nav>
+
+<!-- MAIN CONTAINER -->
+<main class="vendor-container">
+
+    <!-- Navigation latérale gauche Vendeur (Desktop) -->
+    <aside>
+        <ul class="vendor-sidebar-menu">
+            <li><a href="dash-vendeur.html"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+            <li class="active"><a href="liste-produits.html"><i class="fa-solid fa-box"></i> Produits / Catalogue</a></li>
+            <li><a href="commandes-vendeur.html"><i class="fa-solid fa-receipt"></i> Commandes</a></li>
+            <li><a href="promotions.html"><i class="fa-solid fa-tag"></i> Promotions</a></li>
+            <li><a href="messages-vendeur.html"><i class="fa-solid fa-comment-dots"></i> Messagerie</a></li>
+            <li><a href="config-commerce.html"><i class="fa-solid fa-sliders"></i> Paramètres</a></li>
+        </ul>
+    </aside>
+
+    <!-- Zone principale : Formulaire d'ajout -->
+    <section class="vendor-content-right">
+        <div class="content-header">
+            <h1>Ajouter un produit</h1>
+            <p>Renseignez les détails ci-dessous pour publier un nouvel article dans votre catalogue.</p>
+        </div>
+
+        <form class="product-form" id="addProductForm">
+            
+            <!-- SECTION 1 : Infos Générales -->
+            <div class="form-section">
+                <div class="section-title"><i class="fa-solid fa-circle-info"></i> Informations principales</div>
+                <div class="form-grid">
+                    <div class="input-group span-2">
+                        <label for="prodName">Nom de l'article *</label>
+                        <input type="text" id="prodName" placeholder="Ex: Pizza Royale, Chaussures Cuir, Crème Hydratante..." required>
+                    </div>
+                    <div class="input-group">
+                        <label for="prodCat">Sous-catégorie interne *</label>
+                        <select id="prodCat" required>
+                            <option value="">Choisir une catégorie...</option>
+                            <option value="1">Entrées / Snacks</option>
+                            <option value="2">Plats Résistants</option>
+                            <option value="3">Boissons & Desserts</option>
+                            <option value="4">Nouveautés</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="prodStock">Quantité initiale en stock *</label>
+                        <input type="number" id="prodStock" placeholder="Ex: 50" min="0" required>
+                    </div>
+                    <div class="input-group span-2">
+                        <label for="prodDesc">Description du produit *</label>
+                        <textarea id="prodDesc" placeholder="Décrivez les ingrédients, tailles, matières ou détails importants de l'article..." required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 : Prix & Visuels -->
+            <div class="form-section">
+                <div class="section-title"><i class="fa-solid fa-wallet"></i> Prix & Médias</div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="prodPrice">Prix de vente *</label>
+                        <div class="price-input-wrapper">
+                            <input type="number" id="prodPrice" placeholder="Ex: 4500" min="0" required>
+                            <span class="currency">FCFA</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="prodPromo">Prix barré / promotionnel (Optionnel)</label>
+                        <div class="price-input-wrapper">
+                            <input type="number" id="prodPromo" placeholder="Ex: 6000" min="0">
+                            <span class="currency">FCFA</span>
+                        </div>
+                    </div>
+                    <div class="input-group span-2">
+                        <label>Image du produit *</label>
+                        <div class="media-upload-container">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p>Glissez et déposez l'image ici ou cliquez pour parcourir</p>
+                            <span>Formats acceptés : PNG, JPG • Max 3Mo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 : Options de Disponibilité -->
+            <div class="form-section">
+                <div class="section-title"><i class="fa-solid fa-sliders"></i> Statut & Options</div>
+                <div class="form-grid">
+                    <div class="toggle-group span-2">
+                        <div class="toggle-details">
+                            <h4>Activer et publier l'article</h4>
+                            <p>Le produit sera immédiatement visible par les clients de la plateforme.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons Finaux -->
+            <div class="form-actions">
+                <button type="button" class="btn btn-cancel" onclick="window.location.href='liste-produits.html'">Annuler</button>
+                <button type="submit" class="btn btn-submit">Enregistrer le produit</button>
+            </div>
+
+        </form>
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Toggle Sidebar Mobile
+        const openMenuBtns = document.querySelectorAll('.open-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openSidebar() { 
+            sidebar.classList.add('open'); 
+            sidebarOverlay.classList.add('active'); 
+        }
+        function closeSidebar() { 
+            sidebar.classList.remove('open'); 
+            sidebarOverlay.classList.remove('active'); 
+        }
+
+        openMenuBtns.forEach(btn => btn.addEventListener('click', openSidebar));
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', closeSidebar);
+
+        // Soumission Formulaire
+        const form = document.getElementById('addProductForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Votre produit a bien été créé et ajouté au catalogue !');
+            window.location.href = 'liste-produits.html';
+        });
+    });
+</script>
+
+</body>
+</html>

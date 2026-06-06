@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ounmon</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+ 
+<style>
+ 
+:root {
+    --primary: #FF7A1A;
+    --primary-light: #FF9A4A;
+    --primary-soft: #FFE0CC;
+    --primary-medium: #FFCAAA;
+    --card-bg: rgba(255,255,255,0.9);
+    --card-border: rgba(255,150,80,0.15);
+    --text-dark: #111111;
+    --text-mid: #444444;
+    --text-light: #888888;
+    --bg: #ffffff;
+    --shadow: rgba(255,122,26,0.10);
+}
+ 
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+ 
+body { background:var(--bg); overflow-x:hidden; color:#111111; }
+ 
+body::before {
+    content:''; position:fixed; width:600px; height:600px;
+    background:rgba(255,122,26,0.05); border-radius:50%; filter:blur(120px);
+    top:-200px; right:-200px; z-index:-1;
+}
+body::after {
+    content:''; position:fixed; width:500px; height:500px;
+    background:rgba(255,122,26,0.05); border-radius:50%; filter:blur(100px);
+    bottom:-150px; left:-150px; z-index:-1;
+}
+ 
+/* ==============================
+   DRAWER
+   ============================== */
+ 
+.drawer-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.4); backdrop-filter:blur(2px); z-index:1100;
+}
+.drawer-overlay.open { display:block; }
+ 
+.drawer {
+    position:fixed; top:0; left:0;
+    width:290px; height:100%;
+    background:#ffffff;
+    box-shadow:6px 0 40px rgba(0,0,0,0.4);
+    z-index:1200;
+    transform:translateX(-100%);
+    transition:transform 0.32s cubic-bezier(.4,0,.2,1);
+    display:flex; flex-direction:column; overflow:hidden;
+}
+.drawer.open { transform:translateX(0); }
+ 
+.drawer-header {
+    background:var(--primary);
+    padding:30px 20px 24px;
+    display:flex; align-items:center; gap:14px;
+}
+.drawer-avatar {
+    width:52px; height:52px; border-radius:50%;
+    object-fit:cover; border:3px solid rgba(255,255,255,0.4);
+}
+.drawer-user-name { color:#fff; font-weight:700; font-size:16px; }
+.drawer-user-sub  { color:rgba(255,255,255,0.75); font-size:13px; }
+.drawer-close {
+    margin-left:auto; background:rgba(255,255,255,0.2);
+    border:none; border-radius:10px; width:36px; height:36px;
+    cursor:pointer; color:#fff; font-size:18px;
+    display:flex; align-items:center; justify-content:center; transition:0.2s;
+}
+.drawer-close:hover { background:rgba(255,255,255,0.35); }
+ 
+.drawer-nav {
+    flex:1; padding:16px 12px;
+    display:flex; flex-direction:column; gap:4px; overflow-y:auto;
+}
+ 
+.drawer-item {
+    display:flex; align-items:center; gap:14px;
+    padding:13px 16px; border-radius:14px;
+    text-decoration:none; color:#444444;
+    font-weight:500; font-size:15px;
+    transition:0.2s; cursor:pointer;
+    border:none; background:none; width:100%; text-align:left;
+}
+.drawer-item:hover { background:rgba(255,122,26,0.15); color:var(--primary); }
+.drawer-item .d-icon {
+    width:38px; height:38px; background:rgba(255,122,26,0.1);
+    border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:16px; flex-shrink:0; color:var(--primary);
+}
+.drawer-item:hover .d-icon { background:rgba(255,122,26,0.25); }
+ 
+.drawer-item.desktop-only { display:flex; }
+ 
+.drawer-separator { height:1px; background:rgba(0,0,0,0.07); margin:8px 16px; }
+ 
+.drawer-logout { color:#ff6b6b !important; }
+.drawer-logout .d-icon { background:rgba(255,107,107,0.1) !important; color:#ff6b6b !important; }
+.drawer-logout:hover { background:rgba(255,107,107,0.15) !important; }
+ 
+/* ==============================
+   NAVBAR DESKTOP (haut)
+   ============================== */
+ 
+.navbar {
+    width:100%; height:90px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 80px;
+    position:fixed; top:0; left:0; z-index:999;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,160,80,0.2);
+}
+ 
+.logo { font-size:32px; font-weight:800; color:var(--primary); letter-spacing:1px; }
+ 
+.nav-links { display:flex; gap:35px; }
+.nav-links a {
+    text-decoration:none; color:#444444;
+    font-weight:500; transition:0.3s; position:relative;
+}
+.nav-links a:hover { color:var(--primary); }
+.nav-links a::after {
+    content:''; position:absolute; width:0%; height:2px;
+    background:var(--primary); left:0; bottom:-8px; transition:0.3s;
+}
+.nav-links a:hover::after { width:100%; }
+ 
+.nav-right { display:flex; align-items:center; gap:18px; }
+ 
+/* Panier */
+.cart-icon { position:relative; }
+.cart-icon a { text-decoration:none; color:#444444; font-size:20px; transition:0.3s; }
+.cart-icon a:hover { color:var(--primary); }
+.cart-count {
+    position:absolute; top:-8px; right:-8px;
+    width:22px; height:22px; border-radius:50%;
+    background:var(--primary); color:white;
+    font-size:12px; display:flex; justify-content:center;
+    align-items:center; font-weight:700;
+}
+ 
+/* Hamburger desktop */
+.menu-toggle {
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    width:44px; height:44px;
+    background:var(--primary-soft);
+    border:none; border-radius:14px;
+    cursor:pointer; gap:5px; transition:0.3s; flex-shrink:0;
+}
+.menu-toggle:hover { background:var(--primary-medium); }
+.menu-toggle span {
+    display:block; width:22px; height:2.5px;
+    background:var(--primary); border-radius:3px; transition:0.3s;
+}
+ 
+/* ==============================
+   BOTTOM NAV MOBILE
+   ============================== */
+ 
+.bottom-nav {
+    display:none;
+    position:fixed; bottom:0; left:0; width:100%;
+    background:rgba(255,255,255,0.97);
+    backdrop-filter:blur(14px);
+    border-top:1px solid rgba(255,160,80,0.2);
+    height:64px; z-index:999;
+    align-items:stretch;
+}
+ 
+.bn-item {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-decoration:none; color:#aaaaaa;
+    font-size:10px; font-weight:500; gap:4px;
+    cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif; transition:0.2s;
+}
+.bn-item:hover, .bn-item.active { color:var(--primary); }
+.bn-item i { font-size:18px; }
+ 
+.bn-menu-toggle {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:4px; cursor:pointer; border:none; background:none;
+    font-family:'Poppins',sans-serif; color:#aaaaaa;
+    font-size:10px; font-weight:500; transition:0.2s; padding:0;
+}
+.bn-menu-toggle:hover { color:var(--primary); }
+.bn-hamburger { display:flex; flex-direction:column; align-items:center; gap:3.5px; }
+.bn-hamburger span {
+    display:block; width:18px; height:2px;
+    background:currentColor; border-radius:2px; transition:0.2s;
+}
+ 
+/* ==============================
+   HERO
+   ============================== */
+ 
+.hero {
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:150px 80px 80px; gap:70px;
+}
+
+ 
+.hero-badge {
+    display:inline-flex; align-items:center; gap:10px;
+    padding:12px 18px; border-radius:50px;
+    background:rgba(255,122,26,0.06);
+    border:1px solid rgba(255,122,26,0.15);
+    margin-bottom:30px; color:#444444;
+    backdrop-filter:blur(10px); font-size:14px;
+}
+.hero-badge i { color:var(--primary); }
+ 
+.hero-left h1 { font-size:78px; line-height:1.05; margin-bottom:30px; font-weight:800; }
+.hero-left h1 span { color:var(--primary); text-shadow:0 0 20px rgba(255,122,26,0.3); }
+.hero-left p { font-size:18px; color:#555555; line-height:1.8; margin-bottom:40px; max-width:650px; }
+ 
+/* Search */
+.search-container {
+    width:100%;
+    background:#f8f8f8;
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,150,80,0.15);
+    border-radius:28px; padding:22px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.3), 0 0 30px rgba(255,122,26,0.08);
+}
+.search-top { display:flex; gap:18px; margin-bottom:18px; }
+.search-input { flex:1; position:relative; }
+.search-input input {
+    width:100%; height:65px; border:none; outline:none;
+    border-radius:18px; background:#f0f0f0;
+    color:#111111; padding:0 22px 0 48px; font-size:15px;
+    font-family:'Poppins',sans-serif;
+}
+.search-input input::placeholder { color:#999999; }
+.search-input i {
+    position:absolute; left:18px; top:50%; transform:translateY(-50%);
+    color:#999999; font-size:16px;
+}
+.search-btn {
+    width:70px; border:none; border-radius:18px;
+    background:var(--primary); color:white; font-size:20px;
+    cursor:pointer; transition:0.3s;
+    box-shadow:0 0 20px rgba(255,122,26,0.3);
+}
+.search-btn:hover { transform:scale(1.05); }
+ 
+.search-tags { display:flex; gap:12px; flex-wrap:wrap; }
+.tag {
+    display:flex; align-items:center; gap:8px;
+    padding:11px 16px; border-radius:14px;
+    background:#f0f0f0; color:#444444;
+    font-size:13px; cursor:pointer; transition:0.3s;
+}
+.tag i { color:var(--primary); font-size:13px; }
+.tag:hover { background:var(--primary); }
+.tag:hover i { color:white; }
+ 
+/* Hero right */
+.hero-right { width:50%; position:relative; }
+.hero-image {
+    width:100%; height:720px; object-fit:cover;
+    border-radius:40px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(255,122,26,0.1);
+}
+.rating-card {
+    position:absolute; top:30px; left:30px;
+    background:rgba(42,46,51,0.8); backdrop-filter:blur(14px);
+    padding:18px 22px; border-radius:20px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+.rating-card h3 { color:var(--primary); margin-bottom:5px; }
+.floating-card {
+    position:absolute; bottom:30px; left:30px; width:300px;
+    background:rgba(42,46,51,0.85); backdrop-filter:blur(16px);
+    border-radius:24px; padding:20px;
+    border:1px solid rgba(255,255,255,0.05);
+    box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+.floating-card h3 { margin-bottom:8px; }
+.floating-card p { color:#d3d3d3; margin-bottom:10px; }
+.floating-card span { color:var(--primary); font-weight:600; }
+ 
+/* ==============================
+   SECTIONS
+   ============================== */
+ 
+.section { padding:80px; }
+.section-header {
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:45px;
+}
+.section-title { font-size:42px; font-weight:700; color:#111111; }
+.section-link { color:var(--primary); text-decoration:none; font-weight:600; }
+ 
+/* Categories */
+.categories { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:25px; }
+.category-card {
+    background:var(--card-bg); backdrop-filter:blur(15px);
+    border-radius:28px; padding:40px 25px; text-align:center;
+    transition:0.4s; border:1px solid var(--card-border); cursor:pointer;
+}
+.category-card:hover {
+    transform:translateY(-10px);
+    border-color:rgba(255,122,26,0.5);
+    box-shadow:0 10px 30px rgba(255,122,26,0.1);
+}
+.category-icon { font-size:38px; color:var(--primary); margin-bottom:18px; }
+.category-card h3 { font-size:20px; }
+ 
+/* Promo */
+.promo {
+    margin:0 80px 0;
+    height:320px; border-radius:40px; overflow:hidden; position:relative;
+}
+.promo img { width:100%; height:100%; object-fit:cover; }
+.promo-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+    display:flex; align-items:center; padding:60px;
+}
+.promo-content h2 { font-size:55px; margin-bottom:20px; }
+.promo-content span { color:var(--primary); }
+.promo-content p { color:#d8d8d8; margin-bottom:30px; max-width:500px; line-height:1.8; }
+.promo-btn {
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--primary); color:white;
+    text-decoration:none; padding:14px 26px;
+    border-radius:16px; font-weight:600; transition:0.3s;
+}
+.promo-btn:hover { background:var(--primary-light); transform:translateY(-2px); }
+ 
+/* Products */
+.products { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px; }
+.product-card {
+    background:var(--card-bg); border-radius:30px; overflow:hidden;
+    transition:0.4s; border:1px solid var(--card-border);
+}
+.product-card:hover { transform:translateY(-12px); box-shadow:0 15px 40px rgba(255,122,26,0.08); }
+.product-card img { width:100%; height:240px; object-fit:cover; }
+.product-content { padding:24px; }
+.product-content h3 { margin-bottom:10px; font-size:22px; }
+.product-content p { color:#666666; margin-bottom:15px; font-size:14px; }
+.price { color:var(--primary); font-size:24px; font-weight:700; }
+ 
+/* Map */
+.map-container { display:flex; gap:30px; flex-wrap:wrap; }
+.shops { flex:1; display:flex; flex-direction:column; gap:20px; }
+.shop-card {
+    background:var(--card-bg); padding:24px; border-radius:24px;
+    border:1px solid var(--card-border); transition:0.3s;
+    display:flex; align-items:center; gap:16px;
+}
+.shop-card:hover { border-color:rgba(255,122,26,0.4); }
+.shop-icon {
+    width:44px; height:44px; border-radius:12px;
+    background:rgba(255,122,26,0.1); display:flex;
+    align-items:center; justify-content:center;
+    color:var(--primary); font-size:18px; flex-shrink:0;
+}
+.shop-card h3 { margin-bottom:4px; font-size:16px; }
+.shop-card p { color:#666666; font-size:13px; }
+.shop-card span { color:var(--primary); font-weight:600; }
+.map { flex:2; }
+.map img { width:100%; height:100%; min-height:450px; object-fit:cover; border-radius:35px; }
+ 
+/* Footer */
+footer { margin-top:80px; background:#f5f5f5; padding:80px; }
+.footer-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:40px; }
+.footer-box h3 { margin-bottom:25px; color:var(--primary); }
+.footer-box p { color:#666666; line-height:1.8; }
+ 
+/* ==============================
+   RESPONSIVE
+   ============================== */
+ 
+@media(max-width:1200px) {
+    .hero { flex-direction:column; }
+    .hero-left, .hero-right { width:100%; }
+    .hero-left h1 { font-size:60px; }
+}
+ 
+@media(max-width:900px) {
+    /* Cacher navbar desktop, montrer bottom nav */
+    .navbar { display:none; }
+    .bottom-nav { display:flex; }
+ 
+    /* Drawer : Mon compte caché mobile */
+    .drawer-item.desktop-only { display:none; }
+ 
+    .hero { padding:30px 20px 90px; min-height:auto; }
+    .section { padding:50px 20px; }
+    .promo { margin:0 20px; }
+    .promo-content h2 { font-size:32px; }
+    .hero-left h1 { font-size:42px; }
+    .search-top { flex-direction:column; }
+    .search-btn { width:100%; height:65px; }
+    .section-title { font-size:28px; }
+}
+ 
+@media(max-width:480px) {
+    .hero-left h1 { font-size:34px; }
+    .promo-content h2 { font-size:26px; }
+}
+ 
+/* ==============================
+   MASCOTTE ANIMATIONS
+   ============================== */
+ 
+.corps { animation:dandine 2.6s ease-in-out infinite; transform-origin:140px 315px; }
+@keyframes dandine { 0%,100%{transform:rotate(-1.2deg)} 50%{transform:rotate(1.2deg)} }
+ 
+.tete-g { animation:teteBob 2.6s ease-in-out infinite; transform-origin:140px 120px; }
+@keyframes teteBob {
+    0%,100%{transform:rotate(-1.5deg) translateY(0)} 50%{transform:rotate(1.5deg) translateY(-2px)}
+}
+ 
+.bras-g { animation:brasGAnim 2.6s ease-in-out infinite; transform-origin:110px 198px; }
+@keyframes brasGAnim { 0%,100%{transform:rotate(7deg)} 50%{transform:rotate(-7deg)} }
+ 
+.bras-d { animation:cherche 4.2s ease-in-out infinite; transform-origin:170px 198px; }
+@keyframes cherche {
+    0%{transform:rotate(0deg)} 15%{transform:rotate(-55deg)}
+    32%{transform:rotate(38deg)} 50%{transform:rotate(-18deg)}
+    68%{transform:rotate(55deg)} 84%{transform:rotate(-42deg)} 100%{transform:rotate(0deg)}
+}
+ 
+.loupe-tenue { animation:loupePulse 4.2s ease-in-out infinite; transform-origin:215px 250px; }
+@keyframes loupePulse {
+    0%,100%{transform:scale(1)} 15%{transform:scale(1.1)}
+    32%{transform:scale(.92)} 68%{transform:scale(1.1)}
+}
+ 
+.reflet { animation:refletAnim 4.2s ease-in-out infinite; }
+@keyframes refletAnim {
+    0%,100%{opacity:.5} 15%{opacity:.95} 32%{opacity:.2} 68%{opacity:.9}
+}
+ 
+.oeil-g { animation:cligne 3.8s ease-in-out infinite; transform-origin:120px 115px; }
+@keyframes cligne {
+    0%,92%,100%{transform:scaleY(1)} 95%,98%{transform:scaleY(.07)}
+}
+ 
+.jambe-g { animation:jambeAnim 2.6s ease-in-out infinite; transform-origin:120px 285px; }
+.jambe-d { animation:jambeAnim 2.6s ease-in-out infinite reverse; transform-origin:155px 285px; }
+@keyframes jambeAnim { 0%,100%{transform:rotate(3deg)} 50%{transform:rotate(-3deg)} }
+ 
+.sp { animation:sparkAnim 4.2s ease-in-out infinite; }
+.sp:nth-child(2){animation-delay:.5s} .sp:nth-child(3){animation-delay:1s} .sp:nth-child(4){animation-delay:1.8s}
+@keyframes sparkAnim {
+    0%,65%,100%{opacity:0;transform:scale(0)} 15%,35%{opacity:1;transform:scale(1)} 50%{opacity:0;transform:scale(1.6)}
+}
+ 
+.qdot { animation:qAnim 4.2s ease-in-out infinite; }
+@keyframes qAnim {
+    0%,100%{opacity:0;transform:translateY(0)} 15%{opacity:1;transform:translateY(-10px)} 32%{opacity:0;transform:translateY(-22px)}
+}
+ 
+
+
+
+
+/* ================= BARRE DE RECHERCHE (VERSION LARGE) ================= */
+.search-wrap {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    width: 800px; /* Augmenté ici pour une barre très longue et élégante */
+    height: 50px;
+    margin: 45px auto 0; /* Centre la barre sous le texte avec un peu d'espace */
+    background: #ffffff;
+    border: 1px solid var(--card-border);
+    border-radius: 24px; /* Un peu plus arrondi pour aller avec la longueur */
+    padding: 10px 10px 10px 28px; /* Un peu plus d'espace interne */
+    margin-bottom: 100px;
+    box-shadow: 0 12px 30px var(--shadow);
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Effet d'illumination quand on clique sur la barre */
+.search-wrap:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 12px 35px var(--shadow-heavy);
+    transform: translateY(-2px);
+}
+
+.search-wrap input[type="search"] {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px; /* Légèrement agrandi pour le confort de lecture */
+    font-weight: 500;
+    color: var(--text-dark);
+    padding-right: 15px;
+}
+
+/* Personnalisation du placeholder */
+.search-wrap input[type="search"]::placeholder {
+    color: var(--text-light);
+    font-weight: 400;
+}
+
+/* Bouton de recherche */
+.search-btn {
+    background: var(--primary);
+    border: none;
+    width: 58px; /* Légèrement plus grand pour équilibrer la longue barre */
+    height: 50px;
+    border-radius: 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.3s;
+    box-shadow: 0 6px 15px var(--shadow);
+}
+
+.search-btn:hover {
+    background: var(--primary-light);
+    transform: scale(1.05);
+}
+
+/* Icône SVG */
+.search-icon {
+    width: 24px;
+    height: 24px;
+    fill: #ffffff;
+    transition: 0.3s;
+}
+
+/* Ajustement automatique pour les écrans de tablettes et mobiles */
+@media(max-width:1200px){
+    .search-wrap {
+        max-width: 85%; /* S'adapte proprement sur les écrans intermédiaires */
+    }
+}
+
+@media(max-width:600px){
+    .search-wrap {
+        max-width: 100%; /* Prend toute la largeur disponible sur smartphone */
+        padding: 6px 6px 6px 18px;
+        border-radius: 18px;
+    }
+    .search-wrap input[type="search"] {
+        font-size: 14px;
+    }
+    .search-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+    }
+    .search-icon {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+</style>
+</head>
+<body>
+ 
+<!-- ============================
+     DRAWER
+     ============================ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+ 
+<aside class="drawer" id="drawer">
+    <div class="drawer-header">
+        <img class="drawer-avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="Utilisateur">
+        <div>
+            <div class="drawer-user-name">Amina Diallo</div>
+            <div class="drawer-user-sub">amina@email.com</div>
+        </div>
+        <button class="drawer-close" id="drawerClose">✕</button>
+    </div>
+    <nav class="drawer-nav">
+        <a href="profile.html" class="drawer-item desktop-only">
+            <span class="d-icon"><i class="fa-solid fa-user"></i></span> Mon compte
+        </a>
+        <div class="drawer-separator desktop-only"></div>
+        <a href="dash.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-house"></i></span> Dashboard
+        </a>
+        <a href="panier.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-box"></i></span> Mes commandes
+        </a>
+        <a href="message.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-message"></i></span> Messages
+        </a>
+        <a href="favoris.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-heart"></i></span> Favoris
+        </a>
+        <a href="#" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-location-dot"></i></span> Adresses
+        </a>
+        <a href="hist.html" class="drawer-item">
+            <span class="d-icon"><i class="fa-solid fa-clock-rotate-left"></i></span> Historique
+        </a>
+        <div class="drawer-separator"></div>
+        <a href="index.html" class="drawer-item drawer-logout">
+            <span class="d-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Déconnexion
+        </a>
+    </nav>
+</aside>
+ 
+<!-- ============================
+     NAVBAR DESKTOP
+     ============================ -->
+<nav class="navbar">
+    <div class="logo">Ounmon</div>
+    <div class="nav-links">
+        <a href="acc2.html">Accueil</a>
+        <a href="cat2.html">Catégories</a>
+        <a href="comm2.html">Commerces</a>
+        <a href="of2.html">Offres</a>
+        <a href="cont2.html">Contact</a>
+    </div>
+    <div class="nav-right">
+        
+        <button class="menu-toggle" id="menuToggleDesktop" aria-label="Menu compte">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+ 
+<!-- ============================
+     BOTTOM NAV MOBILE
+     ============================ -->
+<nav class="bottom-nav">
+    <a href="acc2.html" class="bn-item active">
+        <i class="fa-solid fa-house"></i>
+        Accueil
+    </a>
+    <a href="cat2.html" class="bn-item">
+        <i class="fa-solid fa-grip"></i>
+        Catégories
+    </a>
+    <a href="of2.html" class="bn-item">
+        <i class="fa-solid fa-tag"></i>
+        Offres
+    </a>
+    <a href="profile.html" class="bn-item">
+        <i class="fa-solid fa-user"></i>
+        Profil
+    </a>
+    <button class="bn-menu-toggle" id="menuToggleMobile" aria-label="Menu">
+        <div class="bn-hamburger">
+            <span></span><span></span><span></span>
+        </div>
+        Menu
+    </button>
+</nav>
+ 
+<!-- ============================
+     HERO
+     ============================ -->
+<section class="hero">
+ 
+    <div class="hero-left">
+ 
+    <div class="search-wrap">
+      <input type="search" placeholder="Rechercher un produit, une boutique, un lieu …"/>
+      <button class="search-btn"><svg style="width: 20; height:18px" class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+    </div>
+ 
+        <h1>
+            Trouvez tout <br>
+            autour de vous. <br>
+            <span>Plus vite, plus proche.</span>
+        </h1>
+ 
+        <p>
+            Découvrez les meilleurs restaurants, commerces et produits proches de vous avec livraison rapide et localisation intelligente.
+        </p>
+ 
+       
+ 
+    </div>
+ 
+    <div class="hero-right">
+
+        <!-- MASCOTTE HUMAINE OUNMON ANIMÉE (EFFET MARCHE EN PUR CSS) -->
+<svg width="450" height="520" viewBox="0 0 380 440" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+  <defs>
+    <!-- Dégradés de couleurs -->
+    <linearGradient id="skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C28659" />
+      <stop offset="100%" stop-color="#A36639" />
+    </linearGradient>
+    <linearGradient id="skinShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#A36639" />
+      <stop offset="100%" stop-color="#7A4521" />
+    </linearGradient>
+    <linearGradient id="hoodie" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9A4A" />
+      <stop offset="100%" stop-color="#FF7A1A" />
+    </linearGradient>
+    <linearGradient id="jeans" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2A3B5C" />
+      <stop offset="100%" stop-color="#0B1E3D" />
+    </linearGradient>
+    <linearGradient id="phoneScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EBF2FA" />
+    </linearGradient>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF416C" />
+      <stop offset="100%" stop-color="#FF4B2B" />
+    </linearGradient>
+    
+    <filter id="premiumShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#0B1E3D" flood-opacity="0.15" />
+    </filter>
+
+    <!-- STYLE DES ANIMATIONS DE MARCHE -->
+    <style>
+      /* Base temporelle de la marche : 1 cycle complet en 0.8 seconde */
+      :root {
+        --walk-speed: 0.8s;
+      }
+
+      /* Corps qui oscille de haut en bas à chaque pas */
+      .buste-marche {
+        animation: bounceBody var(--walk-speed) infinite ease-in-out;
+        transform-origin: center bottom;
+      }
+
+      /* Balancement de la jambe gauche */
+      .jambe-g-marche {
+        animation: walkLegG var(--walk-speed) infinite ease-in-out;
+        transform-origin: 150px 310px;
+      }
+
+      /* Balancement de la jambe droite (inversée) */
+      .jambe-d-marche {
+        animation: walkLegD var(--walk-speed) infinite ease-in-out;
+        transform-origin: 195px 310px;
+      }
+
+      /* Balancement du bras gauche avec le sac */
+      .bras-g-marche {
+        animation: swingArmG var(--walk-speed) infinite ease-in-out;
+        transform-origin: 115px 205px;
+      }
+
+      /* Balancement du bras droit avec le smartphone (plus subtil pour rester lisible) */
+      .bras-d-marche {
+        animation: swingArmD var(--walk-speed) infinite ease-in-out;
+        transform-origin: 225px 205px;
+      }
+
+      /* Éléments business flottants */
+      .flottant-item {
+        animation: floatItem 3s infinite ease-in-out;
+      }
+      .f-delay { animation-delay: 1.5s; }
+
+      /* Ombre au sol qui s'écrase et s'étire au rythme des pas */
+      .ombre-sol {
+        animation: shadowPulse var(--walk-speed) infinite ease-in-out;
+        transform-origin: 190px 415px;
+      }
+
+      /* KEYFRAMES */
+      @keyframes bounceBody {
+        0%, 100% { transform: translateY(0px) rotate(1deg); }
+        50% { transform: translateY(-6px) rotate(-1deg); }
+      }
+
+      @keyframes walkLegG {
+        0%, 100% { transform: rotate(18deg); }
+        50% { transform: rotate(-18deg); }
+      }
+
+      @keyframes walkLegD {
+        0%, 100% { transform: rotate(-18deg); }
+        50% { transform: rotate(18deg); }
+      }
+
+      @keyframes swingArmG {
+        0%, 100% { transform: rotate(-12deg); }
+        50% { transform: rotate(15deg); }
+      }
+
+      @keyframes swingArmD {
+        0%, 100% { transform: rotate(8deg); }
+        50% { transform: rotate(-6deg); }
+      }
+
+      @keyframes shadowPulse {
+        0%, 50%, 100% { transform: scaleX(1); opacity: 1; }
+        25%, 75% { transform: scaleX(0.85); opacity: 0.7; }
+      }
+
+      @keyframes floatItem {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+    </style>
+  </defs>
+
+  <!-- Ombre au sol dynamique -->
+  <ellipse class="ombre-sol" cx="190" cy="415" rx="90" ry="12" fill="rgba(11,30,61,.12)"/>
+  
+  <!-- ==============================
+       GROUPES DES JAMBES (Placées derrière le buste)
+       ============================== -->
+  <!-- Jambe Gauche -->
+  <g class="jambe-g-marche">
+    <path d="M135 310 L120 385 L150 385 L160 310 Z" fill="url(#jeans)" />
+    <path d="M120 385 C120 385 105 390 105 400 C105 407 130 407 150 407 C150 395 150 385 120 385 Z" fill="#FFFFFF" />
+    <path d="M110 397 L130 397" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  
+  <!-- Jambe Droite -->
+  <g class="jambe-d-marche">
+    <path d="M180 310 L195 385 L225 385 L210 310 Z" fill="url(#jeans)" />
+    <path d="M195 385 C195 385 180 390 180 400 C180 407 205 407 225 407 C225 395 225 385 195 385 Z" fill="#FFFFFF" />
+    <path d="M185 397 L205 397" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- ==============================
+       GROUPE DU HAUT DU CORPS (Qui oscille)
+       ============================== -->
+  <g class="buste-marche">
+    
+    <!-- TRONC (HOODIE) -->
+    <path d="M110 200 C110 200 95 315 130 315 L210 315 C245 315 230 200 230 200 Z" fill="url(#hoodie)" filter="url(#premiumShadow)"/>
+    <path d="M135 260 Q170 240 205 260 L215 295 L125 295 Z" fill="#FF9A4A" opacity="0.6"/>
+    <path d="M160 195 L160 230" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="160" cy="232" r="4" fill="#0B1E3D" />
+    <path d="M180 195 L185 225" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="185" cy="227" r="4" fill="#0B1E3D" />
+
+    <!-- BRAS DROIT + SMARTPHONE -->
+    <g class="bras-d-marche">
+      <path d="M225 205 Q260 240 240 280" fill="none" stroke="#FF8A2A" stroke-width="32" stroke-linecap="round" />
+      <circle cx="230" cy="285" r="16" fill="url(#skin)" />
+      
+      <g filter="url(#premiumShadow)" transform="translate(10, 10)">
+        <rect x="230" y="195" width="85" height="150" rx="16" fill="#0B1E3D" stroke="#FFFFFF" stroke-width="3" />
+        <rect x="236" y="201" width="73" height="138" rx="10" fill="url(#phoneScreen)" />
+        <path d="M236 255 Q270 235 309 285" fill="none" stroke="#D0DFE7" stroke-width="6" />
+        <path d="M250 205 L290 325" fill="none" stroke="#E6EEF2" stroke-width="4" />
+        <path d="M272 240 C266 240 262 245 262 251 C262 259 272 268 272 268 C272 268 282 259 282 251 C282 245 278 240 272 240 Z" fill="#FF7A1A" />
+        <circle cx="272" cy="249" r="3" fill="#FFFFFF" />
+      </g>
+    </g>
+
+    <!-- BRAS GAUCHE + SAC SHOPPING VALIDE -->
+    <g class="bras-g-marche">
+      <path d="M115 205 Q70 230 65 260" fill="none" stroke="#FF8A2A" stroke-width="32" stroke-linecap="round" />
+      <circle cx="60" cy="265" r="16" fill="url(#skin)" />
+      <g filter="url(#premiumShadow)">
+        <path d="M50 265 Q60 245 70 265" fill="none" stroke="#0B1E3D" stroke-width="4"/>
+        <rect x="42" y="265" width="36" height="36" rx="6" fill="#FFFFFF" stroke="#FF7A1A" stroke-width="2"/>
+        <path d="M50 283 L56 289 L68 277" fill="none" stroke="#FF7A1A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- TÊTE & CAPUCHE -->
+
+    <g filter="url(#premiumShadow)">
+      <rect x="156" y="150" width="28" height="30" fill="url(#skinShadow)" rx="4"/>
+      <path d="M135 110 C135 75 205 75 205 110 C205 145 195 160 170 160 C145 160 135 145 135 110 Z" fill="url(#skin)" />
+      
+      <!-- Cheveux Afro -->
+      <path d="M132 105 C125 90 145 70 170 68 C195 66 215 85 208 105 C200 85 140 85 132 105 Z" fill="#141414" />
+      <circle cx="140" cy="85" r="12" fill="#141414"/>
+      <circle cx="155" cy="74" r="14" fill="#141414"/>
+      <circle cx="175" cy="72" r="14" fill="#141414"/>
+      <circle cx="195" cy="80" r="12" fill="#141414"/>
+      
+      <circle cx="134" cy="120" r="8" fill="url(#skinShadow)"/>
+      <circle cx="206" cy="120" r="8" fill="url(#skinShadow)"/>
+
+      <!-- Visage sympa -->
+      <ellipse cx="155" cy="115" rx="5" ry="7" fill="#0B1E3D" />
+      <circle cx="153" cy="112" r="2" fill="#FFFFFF" />
+      <ellipse cx="185" cy="115" rx="5" ry="7" fill="#0B1E3D" />
+      <circle cx="183" cy="112" r="2" fill="#FFFFFF" />
+      
+      <path d="M147 105 Q155 100 163 104" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      <path d="M177 104 Q185 100 193 105" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      <path d="M170 118 Q174 124 170 126" fill="none" stroke="#A36639" stroke-width="3" stroke-linecap="round" />
+      <path d="M152 134 Q170 152 188 134" fill="none" stroke="#0B1E3D" stroke-width="4" stroke-linecap="round" />
+      <path d="M156 136 Q170 145 184 136 C180 136 160 136 156 136 Z" fill="#FFFFFF" />
+    </g>
+
+   
+    <!-- BULLE FLAMME DE NOTIFICATION (🔥) -->
+    <g class="flottant-item" filter="url(#premiumShadow)">
+      <circle cx="310" cy="165" r="22" fill="url(#fire)" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M310 150 C321 161 322 175 310 185 C298 175 301 162 310 150 Z" fill="#FFFFFF"/>
+      <path d="M310 161 C316 168 317 176 310 182 C303 176 305 169 310 161 Z" fill="#FFCAAA"/>
+    </g>
+  </g> <!-- FIN DU BUSTE -->
+
+  <!-- ==============================
+       ÉLÉMENTS FLOTTANTS DÉCORATIFS INDÉPENDANTS
+       ============================== -->
+  <g class="flottant-item"><text x="335" y="240" font-size="24">⭐</text></g>
+  <g class="flottant-item f-delay"><text x="45" y="190" font-size="20">⭐</text></g>
+  <g class="flottant-item"><text x="75" y="120" font-size="22" fill="#FF7A1A">✦</text></g>
+  <g class="flottant-item f-delay"><text x="280" y="80" font-size="16" fill="#0B1E3D">✦</text></g>
+</svg>
+ 
+    </div>
+ 
+</section>
+ 
+<!-- CATEGORIES -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Catégories populaires</h2>
+        <a class="section-link" href="cat2.html">Voir toutes</a>
+    </div>
+    <div class="categories">
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-utensils"></i></div>
+            <h3>Restaurants</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-wine-glass"></i></div>
+            <h3>Boissons</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+            <h3>Épicerie</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-shirt"></i></div>
+            <h3>Mode</h3>
+        </div>
+        <div class="category-card">
+            <div class="category-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+            <h3>Électronique</h3>
+        </div>
+    </div>
+</section>
+ 
+<!-- PROMO -->
+<section class="promo">
+    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1400&auto=format&fit=crop">
+    <div class="promo-overlay">
+        <div class="promo-content">
+            <h2>Jusqu'à <span>-30%</span> sur vos plats préférés</h2>
+            <p>Découvrez les meilleures promotions près de chez vous et profitez de réductions exclusives.</p>
+            <a href="of2.html" class="promo-btn">
+                <i class="fa-solid fa-tag"></i> Découvrir les offres
+            </a>
+        </div>
+    </div>
+</section>
+ 
+<!-- PRODUCTS -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Produits populaires</h2>
+        <a class="section-link" href="#">Voir tous</a>
+    </div>
+    <div class="products">
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1400&auto=format&fit=crop">
+            <div class="product-content">
+                <h3>Pizza Margherita</h3>
+                <p>Restaurant italien • Cotonou</p>
+                <div class="price">3 500 FCFA</div>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1400&auto=format&fit=crop">
+            <div class="product-content">
+                <h3>Burger Deluxe</h3>
+                <p>Fast food • Fidjrossè</p>
+                <div class="price">2 800 FCFA</div>
+            </div>
+        </div>
+        <div class="product-card">
+            <img src="https://images.unsplash.com/photo-1604908176997-4317dccb6f53?q=80&w=1400&auto=format&fit=crop">
+            <div class="product-content">
+                <h3>Jus naturel</h3>
+                <p>Boisson fraîche • Cotonou</p>
+                <div class="price">1 200 FCFA</div>
+            </div>
+        </div>
+    </div>
+</section>
+ 
+<!-- MAP -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Commerces proches</h2>
+        <a class="section-link" href="#">Voir sur la carte</a>
+    </div>
+    <div class="map-container">
+        <div class="shops">
+            <div class="shop-card">
+                <div class="shop-icon"><i class="fa-solid fa-utensils"></i></div>
+                <div>
+                    <h3>Le Gourmet</h3>
+                    <p>Restaurant • <span>1.2 km</span></p>
+                </div>
+            </div>
+            <div class="shop-card">
+                <div class="shop-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+                <div>
+                    <h3>Super Marché Fidèle</h3>
+                    <p>Épicerie • <span>2.5 km</span></p>
+                </div>
+            </div>
+            <div class="shop-card">
+                <div class="shop-icon"><i class="fa-solid fa-pills"></i></div>
+                <div>
+                    <h3>Pharmacie Santé Plus</h3>
+                    <p>Pharmacie • <span>3 km</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="map">
+            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1400&auto=format&fit=crop">
+        </div>
+    </div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+    <div class="footer-grid">
+        <div class="footer-box">
+            <h3>Ounmon</h3>
+            <p>Trouvez rapidement commerces, restaurants et produits proches de vous.</p>
+        </div>
+        <div class="footer-box">
+            <h3>Navigation</h3>
+            <p>Accueil</p>
+            <p>Commerces</p>
+            <p>Catégories</p>
+            <p>Contact</p>
+        </div>
+        <div class="footer-box">
+            <h3>Contact</h3>
+            <p>Cotonou, Bénin</p>
+            <p>contact@ounmon.com</p>
+        </div>
+        <div class="footer-box">
+            <h3>Support</h3>
+            <p>FAQ</p>
+            <p>Assistance</p>
+            <p>Livraison</p>
+        </div>
+    </div>
+</footer>
+ 
+<script>
+const drawer     = document.getElementById('drawer');
+const overlay    = document.getElementById('drawerOverlay');
+const btnDesktop = document.getElementById('menuToggleDesktop');
+const btnMobile  = document.getElementById('menuToggleMobile');
+const closeBtn   = document.getElementById('drawerClose');
+ 
+function openDrawer()  { drawer.classList.add('open');    overlay.classList.add('open');    document.body.style.overflow='hidden'; }
+function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow=''; }
+ 
+btnDesktop.addEventListener('click', openDrawer);
+btnMobile.addEventListener('click', openDrawer);
+closeBtn.addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+</script>
+ 
+</body>
+</html>
